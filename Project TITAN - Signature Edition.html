@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Project TITAN — Signature Edition · 12-Week Personal Training Folio</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Exact-Version CDNs -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            oxblood: {
+              950: '#1D070E',
+              900: '#35121D',
+              800: '#441827',
+              700: '#582032',
+              600: '#6E2A40',
+            },
+            parchment: {
+              50: '#FDFBF7',
+              100: '#FAF6EE',
+              200: '#F2ECE0',
+              300: '#E7DEC9',
+              400: '#D4C6AC',
+            },
+            champagne: {
+              200: '#EFE0C6',
+              300: '#DFC59C',
+              400: '#CCA876',
+              500: '#B58D59',
+              600: '#8F6B3E',
+            },
+            ink: {
+              900: '#221016',
+              700: '#4A343B',
+              500: '#765F66',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --oxblood: #35121D;
+      --oxblood-deep: #1D070E;
+      --parchment: #FAF6EE;
+      --parchment-alt: #F2ECE0;
+      --champagne: #CCA876;
+      --champagne-light: #EFE0C6;
+      --ink: #221016;
+      --ink-muted: #6A535B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--parchment);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #1D070E; }
+    ::-webkit-scrollbar-thumb { background: #8F6B3E; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #CCA876; }
+
+    /* Ultra-lightweight paper grain */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0.028;
+      background-image: radial-gradient(#221016 0.55px, transparent 0.55px);
+      background-size: 4px 4px;
+    }
+
+    /* ========================
+       CINEMATIC INTRO CURTAIN (FAST & CRISP)
+       ======================== */
+    #intro-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 42%, #4A1B2B 0%, #240A13 70%, #15040A 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.92s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.5s ease;
+      will-change: transform;
+    }
+
+    #intro-curtain.curtain-up {
+      transform: translateY(-104%);
+      pointer-events: none;
+    }
+
+    .intro-letter-track {
+      animation: introTrack 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes introTrack {
+      0% { opacity: 0; letter-spacing: 0.48em; transform: translateY(10px); }
+      100% { opacity: 1; letter-spacing: 0.24em; transform: translateY(0); }
+    }
+
+    .intro-bar-fill {
+      width: 0%;
+      animation: introProgress 0.95s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    @keyframes introProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* ========================
+       HERO MASKED REVEALS
+       ======================== */
+    .mask-wrap {
+      overflow: hidden;
+      display: block;
+    }
+
+    .mask-line {
+      display: inline-block;
+      transform: translateY(112%);
+      opacity: 0;
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s ease;
+      will-change: transform, opacity;
+    }
+
+    body.intro-done .mask-line {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .delay-1 { transition-delay: 0.08s; }
+    .delay-2 { transition-delay: 0.18s; }
+    .delay-3 { transition-delay: 0.28s; }
+    .delay-4 { transition-delay: 0.38s; }
+    .delay-5 { transition-delay: 0.48s; }
+
+    /* ========================
+       SCROLL REVEAL SYSTEM (60FPS GPU)
+       ======================== */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.reveal-left { transform: translate3d(-28px, 0, 0); }
+    .reveal.reveal-right { transform: translate3d(28px, 0, 0); }
+    .reveal.reveal-scale { transform: scale(0.96) translate3d(0, 18px, 0); }
+
+    .reveal.reveal-clip {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: clip-path;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .reveal.reveal-clip.in-view {
+      clip-path: inset(0 0 0% 0);
+    }
+
+    /* Hairline drawing on scroll */
+    .draw-rule {
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .draw-rule.in-view {
+      transform: scaleX(1);
+    }
+
+    /* Kinetic scroll-scrubbed marquee ribbon */
+    .kinetic-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+
+    /* Parallax numerals */
+    .parallax-numeral {
+      will-change: transform;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Nav adaptive glass */
+    #main-nav {
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, color 0.35s ease;
+    }
+
+    #main-nav.nav-dark {
+      background: rgba(29, 7, 14, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(204, 168, 118, 0.16);
+      color: #FAF6EE;
+    }
+
+    #main-nav.nav-light {
+      background: rgba(250, 246, 238, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(53, 18, 29, 0.1);
+      color: #221016;
+      box-shadow: 0 6px 24px rgba(34, 16, 22, 0.05);
+    }
+
+    .nav-link {
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    /* Hover lift only on pointer devices (never sticks on mobile) */
+    .luxury-card {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease;
+    }
+
+    @media (hover: hover) {
+      .luxury-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 38px rgba(33, 9, 17, 0.09);
+      }
+    }
+
+    /* Shimmer button accent */
+    .gold-cta {
+      position: relative;
+      overflow: hidden;
+    }
+    .gold-cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.42) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (hover: hover) {
+      .gold-cta:hover::after {
+        transform: translateX(120%);
+      }
+    }
+
+    /* Custom Checkbox */
+    .titan-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 21px;
+      height: 21px;
+      border: 1.5px solid #B58D59;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .titan-check:checked {
+      background-color: #35121D;
+      border-color: #35121D;
+    }
+
+    .titan-check:checked::after {
+      content: '';
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #EFE0C6;
+      border-bottom: 2px solid #EFE0C6;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    /* Scroll pulse indicator */
+    @keyframes scrollDrop {
+      0% { transform: translateY(-100%); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateY(100%); opacity: 0; }
+    }
+
+    .scroll-line-anim {
+      animation: scrollDrop 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    /* Treadmill bar animation */
+    .treadmill-seg {
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .treadmill-bar.in-view .treadmill-seg {
+      transform: scaleX(1);
+    }
+
+    /* Floating timer widget */
+    #floating-timer {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      will-change: transform, opacity;
+    }
+    #floating-timer.hidden-timer {
+      transform: translateY(135%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Editable log input */
+    .log-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 6px 8px;
+      width: 100%;
+      font-size: 0.84rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .log-input:hover {
+      background: rgba(53, 18, 29, 0.04);
+    }
+    .log-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: #CCA876;
+      box-shadow: 0 0 0 2px rgba(204, 168, 118, 0.22);
+    }
+
+    /* Chapter dot rail (desktop) */
+    .chapter-dot {
+      transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .chapter-dot.active {
+      transform: scale(1.45);
+      background-color: #CCA876;
+      border-color: #CCA876;
+    }
+
+    /* Reduced motion respect */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .mask-line, .draw-rule {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        transition: none !important;
+      }
+      #intro-curtain { display: none !important; }
+    }
+  </style>
+</head>
+<body class="selection:bg-oxblood-900 selection:text-champagne-200">
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress Hairline -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] z-[70] bg-transparent pointer-events-none">
+    <div id="scroll-progress-bar" class="h-full bg-gradient-to-r from-champagne-500 via-champagne-200 to-champagne-500 w-0"></div>
+  </div>
+
+  <!-- Desktop Right-Edge Chapter Rail -->
+  <aside id="chapter-rail" class="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-3.5 py-3 px-2 rounded-full bg-oxblood-950/55 backdrop-blur-md border border-champagne-400/20" aria-label="Chapter Navigation">
+    <a href="#hero" data-rail="hero" class="chapter-dot w-2 h-2 rounded-full border border-champagne-300/60" title="Cover"></a>
+    <a href="#week-index" data-rail="week-index" class="chapter-dot w-2 h-2 rounded-full border border-champagne-300/60" title="I · Training Week"></a>
+    <a href="#morning-studio" data-rail="morning-studio" class="chapter-dot w-2 h-2 rounded-full border border-champagne-300/60" title="II · Morning Studio"></a>
+    <a href="#evening-practice" data-rail="evening-practice" class="chapter-dot w-2 h-2 rounded-full border border-champagne-300/60" title="III · Evening Practice"></a>
+    <a href="#progression-guides" data-rail="progression-guides" class="chapter-dot w-2 h-2 rounded-full border border-champagne-300/60" title="IV · Guides"></a>
+    <a href="#commitments-logs" data-rail="commitments-logs" class="chapter-dot w-2 h-2 rounded-full border border-champagne-300/60" title="V · Records"></a>
+    <a href="#research-notes" data-rail="research-notes" class="chapter-dot w-2 h-2 rounded-full border border-champagne-300/60" title="VI · Sources"></a>
+  </aside>
+
+  <!-- ========================
+       CINEMATIC INTRO CURTAIN
+       ======================== -->
+  <div id="intro-curtain" role="dialog" aria-label="Opening Animation" title="Click or tap to skip">
+    <div class="text-center px-6 max-w-lg">
+      <p class="font-mono text-[10px] sm:text-[11px] uppercase text-champagne-300/80 tracking-[0.32em] mb-4 intro-letter-track">
+        Personal Training Folio · 12 Weeks
+      </p>
+      <div class="font-serif text-5xl sm:text-7xl text-parchment-50 tracking-[0.14em] font-normal mb-2">
+        <span class="italic text-champagne-300 text-3xl sm:text-4xl block tracking-normal mb-1">Project</span>
+        TITAN
+      </div>
+      <div class="w-44 h-[1px] bg-champagne-400/20 mx-auto mt-6 overflow-hidden">
+        <div class="h-full bg-champagne-300 intro-bar-fill"></div>
+      </div>
+      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.26em] text-champagne-300/60">
+        Signature Edition · Abhiram R Ajay
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================
+       STICKY EDITORIAL NAVBAR
+       ======================== -->
+  <header id="main-nav" class="fixed top-0 left-0 right-0 z-50 nav-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="#hero" class="flex items-center gap-2.5 group shrink-0">
+        <svg class="w-6 h-6 text-champagne-400 transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.3">
+          <ellipse cx="20" cy="20" rx="15" ry="9" transform="rotate(-24 20 20)" />
+          <ellipse cx="20" cy="20" rx="15" ry="9" transform="rotate(32 20 20)" />
+          <ellipse cx="20" cy="20" rx="13" ry="7" transform="rotate(86 20 20)" opacity="0.65" />
+        </svg>
+        <span class="font-serif text-xl tracking-[0.12em] font-semibold">TITAN</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-xs uppercase tracking-[0.18em] font-medium" aria-label="Primary Navigation">
+        <a href="#week-index" class="nav-link">Week</a>
+        <a href="#morning-studio" class="nav-link">Morning</a>
+        <a href="#evening-practice" class="nav-link">Evening</a>
+        <a href="#progression-guides" class="nav-link">Guides</a>
+        <a href="#commitments-logs" class="nav-link">Records</a>
+        <a href="#research-notes" class="nav-link">Sources</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Active Week Selector -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-champagne-400/35 text-[11px] font-mono">
+          <span class="opacity-70 hidden sm:inline">WK</span>
+          <select id="active-week-select" aria-label="Select Current Training Week" class="bg-transparent focus:outline-none cursor-pointer font-mono text-[11px] pr-1">
+            <option value="1" class="text-ink-900 bg-parchment-50">01</option>
+            <option value="2" class="text-ink-900 bg-parchment-50">02</option>
+            <option value="3" class="text-ink-900 bg-parchment-50">03</option>
+            <option value="4" class="text-ink-900 bg-parchment-50">04</option>
+            <option value="5" class="text-ink-900 bg-parchment-50">05</option>
+            <option value="6" class="text-ink-900 bg-parchment-50">06</option>
+            <option value="7" class="text-ink-900 bg-parchment-50">07</option>
+            <option value="8" class="text-ink-900 bg-parchment-50">08</option>
+            <option value="9" class="text-ink-900 bg-parchment-50">09</option>
+            <option value="10" class="text-ink-900 bg-parchment-50">10</option>
+            <option value="11" class="text-ink-900 bg-parchment-50">11</option>
+            <option value="12" class="text-ink-900 bg-parchment-50">12</option>
+          </select>
+        </div>
+
+        <button id="open-timer-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-champagne-400/40 text-xs font-mono tracking-wider hover:bg-champagne-400/15 transition">
+          <i data-lucide="timer" class="w-3.5 h-3.5 text-champagne-400"></i>
+          <span class="hidden sm:inline">Timer</span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg border border-current/20" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden px-5 pb-5 pt-2 border-t border-champagne-400/20 bg-oxblood-950/95 text-parchment-50 backdrop-blur-xl">
+      <div class="flex flex-col gap-1 text-xs uppercase tracking-[0.2em] py-2">
+        <a href="#week-index" class="mobile-nav-link py-2.5 border-b border-champagne-300/10 hover:text-champagne-300">01 · Your Training Week</a>
+        <a href="#morning-studio" class="mobile-nav-link py-2.5 border-b border-champagne-300/10 hover:text-champagne-300">02 · Morning Strength Studio</a>
+        <a href="#evening-practice" class="mobile-nav-link py-2.5 border-b border-champagne-300/10 hover:text-champagne-300">03 · Evening Kickboxing &amp; Mobility</a>
+        <a href="#progression-guides" class="mobile-nav-link py-2.5 border-b border-champagne-300/10 hover:text-champagne-300">04 · 12-Week Guides &amp; Recovery</a>
+        <a href="#commitments-logs" class="mobile-nav-link py-2.5 border-b border-champagne-300/10 hover:text-champagne-300">05 · Commitments &amp; Interactive Logs</a>
+        <a href="#research-notes" class="mobile-nav-link py-2.5 hover:text-champagne-300">06 · Research Notes &amp; Sources</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================
+       HERO SECTION (PAGE 01)
+       ======================== -->
+  <section id="hero" class="relative min-h-[100svh] bg-oxblood-900 text-parchment-50 flex flex-col justify-between overflow-hidden pt-20">
+    <!-- Ambient Editorial Radial Glow -->
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 64% 46%, rgba(204,168,118,0.16) 0%, rgba(53,18,29,0.25) 45%, rgba(21,4,10,0.88) 100%);"></div>
+
+    <!-- Top Folio Meta Bar -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-3">
+      <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.24em] text-champagne-300/85 pb-3 border-b border-champagne-300/20">
+        <span>Personal Training Folio</span>
+        <span id="hero-week-badge">Week 01 / 12</span>
+      </div>
+    </div>
+
+    <!-- Hero Main Split: Monumental Type + Live 3D Sculptural Torus Knot -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 py-6 lg:py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center flex-1">
+      <!-- Typography Column -->
+      <div class="lg:col-span-6 space-y-5 text-center lg:text-left order-2 lg:order-1">
+        <div>
+          <span class="mask-wrap">
+            <span class="mask-line delay-1 font-serif italic text-3xl sm:text-4xl text-champagne-200 tracking-wide">Project</span>
+          </span>
+          <span class="mask-wrap">
+            <h1 class="mask-line delay-2 font-serif text-6xl sm:text-8xl xl:text-[7.5rem] leading-[0.88] tracking-[0.06em] font-normal text-parchment-50">
+              TITAN
+            </h1>
+          </span>
+          <span class="mask-wrap mt-2.5">
+            <p class="mask-line delay-3 font-mono text-[11px] sm:text-sm uppercase tracking-[0.32em] text-champagne-300">
+              Strength &amp; Kickboxing
+            </p>
+          </span>
+        </div>
+
+        <div class="w-full h-[1px] bg-champagne-300/20 my-4"></div>
+
+        <div class="space-y-2">
+          <span class="mask-wrap">
+            <p class="mask-line delay-4 font-serif text-2xl sm:text-4xl text-parchment-100">
+              Abhiram R Ajay
+            </p>
+          </span>
+          <span class="mask-wrap">
+            <p class="mask-line delay-5 text-sm sm:text-base text-parchment-200/80 font-light max-w-md mx-auto lg:mx-0 leading-relaxed">
+              Morning strength, evening practice and nightly recovery — engineered as a unified twelve-week athletic folio.
+            </p>
+          </span>
+        </div>
+
+        <!-- Smart Today's Session Quick Card -->
+        <div id="today-banner" class="max-w-md mx-auto lg:mx-0 bg-oxblood-950/60 border border-champagne-300/25 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-left backdrop-blur-sm">
+          <div class="min-w-0">
+            <span id="today-day-label" class="font-mono text-[10px] uppercase tracking-[0.22em] text-champagne-300 block">Today’s Focus</span>
+            <span id="today-session-text" class="text-sm text-parchment-50 font-medium truncate block">Loading schedule...</span>
+          </div>
+          <button id="jump-today-btn" type="button" class="shrink-0 px-3.5 py-1.5 rounded-full bg-champagne-300/15 border border-champagne-300/40 font-mono text-[10px] uppercase tracking-[0.18em] text-champagne-200 hover:bg-champagne-300 hover:text-oxblood-950 transition">
+            Launch →
+          </button>
+        </div>
+
+        <!-- Hero CTAs -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+          <a href="#week-index" class="gold-cta w-full sm:w-auto justify-center group inline-flex items-center gap-3 px-7 py-3.5 bg-champagne-300 text-oxblood-950 font-mono text-xs uppercase tracking-[0.2em] font-medium rounded-full hover:bg-champagne-200 transition-all duration-300 shadow-[0_10px_28px_rgba(204,168,118,0.22)]">
+            <span>Open the Weekly Schedule</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+          </a>
+          <a href="#commitments-logs" class="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-3.5 border border-champagne-300/35 text-champagne-200 font-mono text-xs uppercase tracking-[0.2em] rounded-full hover:bg-champagne-300/10 transition">
+            <span>Interactive Logs</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3D Golden Sculptural Knot Column -->
+      <div class="lg:col-span-6 relative flex items-center justify-center order-1 lg:order-2">
+        <div id="hero-3d-wrap" class="relative w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[470px] aspect-square flex items-center justify-center">
+          <canvas id="titan-knot-canvas" class="w-full h-full cursor-grab active:cursor-grabbing touch-pan-y"></canvas>
+          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.24em] text-champagne-300/55 pointer-events-none select-none">
+            Drag or scroll to rotate
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Hero Bar + Scroll Indicator -->
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 pb-6 pt-2">
+      <div class="pt-4 border-t border-champagne-300/20 flex items-center justify-between">
+        <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em] text-champagne-300/75">
+          <span>6 Training Days</span>
+          <span class="hidden sm:inline">·</span>
+          <span class="hidden sm:inline">21 Peer-Reviewed Sources</span>
+        </div>
+        <a href="#week-index" class="flex items-center gap-2.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.24em] text-champagne-300/80 hover:text-champagne-200 transition">
+          <span>Scroll</span>
+          <span class="w-[1px] h-7 bg-champagne-300/25 overflow-hidden inline-block relative">
+            <span class="absolute inset-x-0 top-0 h-full bg-champagne-300 scroll-line-anim"></span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       SIGNATURE METRICS RIBBON
+       ======================== -->
+  <section class="bg-parchment-200 border-b border-parchment-400/50 py-9 sm:py-11">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+      <div class="reveal text-center lg:text-left">
+        <div class="font-serif text-4xl sm:text-5xl text-oxblood-900 font-medium">
+          <span class="counter" data-target="12">0</span> <span class="text-xl italic text-ink-500">wks</span>
+        </div>
+        <p class="mt-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-ink-500">Structured Progression</p>
+      </div>
+      <div class="reveal text-center lg:text-left" style="transition-delay: 70ms;">
+        <div class="font-serif text-4xl sm:text-5xl text-oxblood-900 font-medium">
+          <span class="counter" data-target="105">0</span>–<span class="counter" data-target="120">0</span><span class="text-2xl italic text-ink-500 ml-0.5">g</span>
+        </div>
+        <p class="mt-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-ink-500">Daily Protein Target</p>
+      </div>
+      <div class="reveal text-center lg:text-left" style="transition-delay: 140ms;">
+        <div class="font-serif text-4xl sm:text-5xl text-oxblood-900 font-medium">
+          <span class="counter" data-target="109">0</span> <span class="text-xl italic text-ink-500">sets</span>
+        </div>
+        <p class="mt-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-ink-500">Weekly Working Volume</p>
+      </div>
+      <div class="reveal text-center lg:text-left" style="transition-delay: 210ms;">
+        <div class="font-serif text-4xl sm:text-5xl text-oxblood-900 font-medium">
+          <span class="counter" data-target="8">0</span>–<span class="counter" data-target="9">0</span> <span class="text-xl italic text-ink-500">hrs</span>
+        </div>
+        <p class="mt-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-ink-500">Protected Sleep Window</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CHAPTER I — YOUR TRAINING WEEK (PAGE 02)
+       ======================== -->
+  <section id="week-index" class="relative py-20 sm:py-28 bg-parchment-100 overflow-hidden">
+    <div class="parallax-numeral absolute -right-4 sm:-right-8 top-10 font-serif text-[11rem] sm:text-[19rem] leading-none text-oxblood-900/[0.035] font-semibold" data-speed="0.13">01</div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-9">
+        <div>
+          <p class="reveal font-mono text-xs uppercase tracking-[0.28em] text-champagne-600 mb-2.5">Chapter I · Weekly Index</p>
+          <h2 class="reveal reveal-clip font-serif text-4xl sm:text-6xl lg:text-7xl text-oxblood-900 leading-[0.96]">
+            Your training week
+          </h2>
+          <p class="reveal mt-3.5 text-ink-700 text-sm sm:text-base max-w-xl">
+            Tap any session below to jump straight into its exercises, warm-up, cues, and timers. Follow the flexibility guide each evening.
+          </p>
+        </div>
+        <div class="reveal font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
+          Tap any row to launch session →
+        </div>
+      </div>
+
+      <div class="h-[1px] bg-oxblood-900/20 draw-rule mb-10"></div>
+
+      <!-- Dual Split Table: Morning (Parchment) + Evening (Oxblood) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Morning Column -->
+        <div class="lg:col-span-7 reveal reveal-left bg-parchment-50 border border-parchment-400/70 rounded-2xl p-5 sm:p-8 shadow-sm">
+          <div class="flex items-baseline justify-between pb-3.5 border-b border-oxblood-900/15 mb-1">
+            <span class="font-serif italic text-2xl text-ink-500">Day</span>
+            <span class="font-serif italic text-2xl sm:text-3xl text-oxblood-900">Morning</span>
+          </div>
+          <div id="week-morning-list" class="divide-y divide-parchment-300/80"></div>
+        </div>
+
+        <!-- Evening Column (Signature Dark Oxblood Panel) -->
+        <div class="lg:col-span-5 reveal reveal-right bg-oxblood-900 text-parchment-50 rounded-2xl p-5 sm:p-8 shadow-xl relative overflow-hidden">
+          <div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-champagne-400/10 blur-2xl pointer-events-none"></div>
+          <div class="flex items-baseline justify-between pb-3.5 border-b border-champagne-300/20 mb-1 relative z-10">
+            <span class="font-serif italic text-2xl sm:text-3xl text-champagne-200">Evening</span>
+            <span class="font-mono text-[10px] uppercase tracking-[0.24em] text-champagne-300/65">Kickboxing &amp; Flow</span>
+          </div>
+          <div id="week-evening-list" class="divide-y divide-champagne-300/15 relative z-10"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KINETIC SCROLL-SCRUBBED FOLIO MARQUEE -->
+  <div class="py-5 bg-oxblood-950 text-champagne-300/80 border-y border-champagne-400/20 overflow-hidden select-none" aria-hidden="true">
+    <div id="kinetic-marquee-1" class="kinetic-track font-serif italic text-xl sm:text-2xl tracking-[0.08em] gap-10">
+      <span>Morning Strength</span><span>·</span>
+      <span>Evening Practice</span><span>·</span>
+      <span>Nightly Recovery</span><span>·</span>
+      <span>Twelve Weeks of Lifting</span><span>·</span>
+      <span>Repeatable Form</span><span>·</span>
+      <span>Morning Strength</span><span>·</span>
+      <span>Evening Practice</span><span>·</span>
+      <span>Nightly Recovery</span><span>·</span>
+      <span>Twelve Weeks of Lifting</span><span>·</span>
+      <span>Repeatable Form</span>
+    </div>
+  </div>
+
+  <!-- ========================
+       CHAPTER II — MORNING STRENGTH STUDIO (PAGES 03–08)
+       ======================== -->
+  <section id="morning-studio" class="relative py-20 sm:py-28 bg-parchment-50 overflow-hidden">
+    <div class="parallax-numeral absolute -left-4 sm:-left-6 top-12 font-serif text-[11rem] sm:text-[19rem] leading-none text-oxblood-900/[0.03] font-semibold" data-speed="-0.11">02</div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-9">
+        <div>
+          <p class="reveal font-mono text-xs uppercase tracking-[0.28em] text-champagne-600 mb-2.5">Chapter II · Morning Strength</p>
+          <h2 class="reveal reveal-clip font-serif text-4xl sm:text-6xl text-oxblood-900 leading-[0.96]">
+            The Morning Studio
+          </h2>
+        </div>
+
+        <!-- Responsive Day Switcher (3x2 grid on phones, clean single bar on tablet/desktop) -->
+        <div class="reveal grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 bg-parchment-200/90 p-1.5 rounded-xl border border-parchment-400/60" role="tablist" aria-label="Morning Workout Days">
+          <button type="button" data-day="mon" class="day-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-mono text-xs uppercase tracking-[0.18em] transition-all text-center">MON</button>
+          <button type="button" data-day="tue" class="day-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-mono text-xs uppercase tracking-[0.18em] transition-all text-center">TUE</button>
+          <button type="button" data-day="wed" class="day-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-mono text-xs uppercase tracking-[0.18em] transition-all text-center">WED</button>
+          <button type="button" data-day="thu" class="day-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-mono text-xs uppercase tracking-[0.18em] transition-all text-center">THU</button>
+          <button type="button" data-day="fri" class="day-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-mono text-xs uppercase tracking-[0.18em] transition-all text-center">FRI</button>
+          <button type="button" data-day="sat" class="day-tab px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-mono text-xs uppercase tracking-[0.18em] transition-all text-center">SAT</button>
+        </div>
+      </div>
+
+      <div class="h-[1px] bg-oxblood-900/20 draw-rule mb-9"></div>
+
+      <!-- Dynamic Morning Session Content -->
+      <div id="morning-session-container" class="transition-opacity duration-200"></div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CHAPTER III — EVENING KICKBOXING & FLEXIBILITY (PAGES 09–13)
+       ======================== -->
+  <section id="evening-practice" class="relative py-20 sm:py-28 bg-oxblood-900 text-parchment-50 overflow-hidden">
+    <div class="parallax-numeral absolute -right-6 sm:-right-10 top-10 font-serif text-[11rem] sm:text-[19rem] leading-none text-champagne-300/[0.045] font-semibold" data-speed="0.12">03</div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
+        <div>
+          <p class="reveal font-mono text-xs uppercase tracking-[0.28em] text-champagne-300 mb-2.5">Chapter III · Evening Practice</p>
+          <h2 class="reveal reveal-clip font-serif text-4xl sm:text-6xl lg:text-7xl text-parchment-50 leading-[0.96]">
+            Adding the evenings
+          </h2>
+          <p class="reveal mt-3.5 text-parchment-200/80 text-sm sm:text-base max-w-2xl">
+            Morning strength is the priority. Separate sessions by several hours when your day allows. Build rounds progressively so your legs stay sharp for Tuesday and Friday.
+          </p>
+        </div>
+        <svg class="reveal w-24 sm:w-28 h-14 sm:h-16 text-champagne-300/70 shrink-0 hidden sm:block" viewBox="0 0 140 80" fill="none" stroke="currentColor" stroke-width="0.9">
+          <path d="M18,52 C28,12 70,12 88,36 C106,60 128,48 122,26 C116,6 84,18 68,42 C52,66 16,70 18,52 Z" opacity="0.9"/>
+          <path d="M22,50 C32,16 70,16 86,38 C102,58 122,48 117,28 C112,11 84,22 69,43 C54,64 20,66 22,50 Z" opacity="0.65"/>
+          <path d="M26,48 C36,20 70,20 84,40 C98,56 116,48 112,30 C108,16 84,26 70,44 C56,62 24,62 26,48 Z" opacity="0.4"/>
+        </svg>
+      </div>
+
+      <div class="h-[1px] bg-champagne-300/25 draw-rule mb-10"></div>
+
+      <!-- 3-Phase Evening Build-Up Cards (Dynamically highlights active week phase) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+        <div data-ev-phase="1" class="ev-phase-card reveal luxury-card bg-oxblood-800/80 border border-champagne-300/20 rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-champagne-300">Weeks 01–02</p>
+            <span class="ev-phase-pill hidden px-2 py-0.5 rounded-full bg-champagne-300 text-oxblood-950 font-mono text-[9px] uppercase tracking-wider font-semibold">Current</span>
+          </div>
+          <h3 class="font-serif text-2xl text-parchment-50 mb-2.5">Learn your baseline</h3>
+          <p class="text-sm text-parchment-200/80 leading-relaxed">
+            Use the listed warm-up and cooldown. Do two easy work rounds per planned evening, or start with Monday and Thursday only if two-a-days are new to you. Keep Saturday easy while you judge the effect on your legs.
+          </p>
+        </div>
+        <div data-ev-phase="2" class="ev-phase-card reveal luxury-card bg-oxblood-800/80 border border-champagne-300/20 rounded-2xl p-6" style="transition-delay: 80ms;">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-champagne-300">Weeks 03–08</p>
+            <span class="ev-phase-pill hidden px-2 py-0.5 rounded-full bg-champagne-300 text-oxblood-950 font-mono text-[9px] uppercase tracking-wider font-semibold">Current</span>
+          </div>
+          <h3 class="font-serif text-2xl text-parchment-50 mb-2.5">Add one round at a time</h3>
+          <p class="text-sm text-parchment-200/80 leading-relaxed">
+            Use the session cards as ceilings. Add one round to one evening after a week of normal sleep, comfortable joints and steady lifting. Most rounds should feel like 4–6 out of 10 effort.
+          </p>
+        </div>
+        <div data-ev-phase="3" class="ev-phase-card reveal luxury-card bg-oxblood-800/80 border border-champagne-300/20 rounded-2xl p-6" style="transition-delay: 160ms;">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-champagne-300">Weeks 09–12</p>
+            <span class="ev-phase-pill hidden px-2 py-0.5 rounded-full bg-champagne-300 text-oxblood-950 font-mono text-[9px] uppercase tracking-wider font-semibold">Current</span>
+          </div>
+          <h3 class="font-serif text-2xl text-parchment-50 mb-2.5">Protect the benchmarks</h3>
+          <p class="text-sm text-parchment-200/80 leading-relaxed">
+            Hold your evening volume while lifts improve. If tired legs coincide with lost reps on two comparable Tuesdays or Fridays, remove 1–2 rounds from the preceding practice. In week 12, halve evening rounds, rounding up.
+          </p>
+        </div>
+      </div>
+
+      <!-- Practice Quality Callout -->
+      <div class="reveal bg-oxblood-950/65 border-l-2 border-champagne-400 rounded-r-xl p-5 sm:p-6 mb-12">
+        <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-champagne-300 mb-1.5">Practice Quality</p>
+        <p class="text-sm text-parchment-200/85 leading-relaxed">
+          Use solo, non-contact shadowboxing and a clear floor. Keep movements controlled and finish while balance and rhythm are steady. If a skill is new, learn its form with a qualified kickboxing coach. Sharp pain or dizziness ends the session.
+        </p>
+      </div>
+
+      <!-- Interactive Evening Sessions Grid -->
+      <div class="mb-14">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 reveal">
+          <h3 class="font-serif text-3xl sm:text-4xl text-parchment-50">Evening Sessions</h3>
+          <div class="flex flex-wrap gap-2" id="evening-filter-bar">
+            <button type="button" data-ev="all" class="ev-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.16em] bg-champagne-300 text-oxblood-950">All</button>
+            <button type="button" data-ev="mon" class="ev-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.16em] border border-champagne-300/30 text-champagne-200 hover:bg-champagne-300/10">Mon</button>
+            <button type="button" data-ev="tue" class="ev-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.16em] border border-champagne-300/30 text-champagne-200 hover:bg-champagne-300/10">Tue</button>
+            <button type="button" data-ev="thu" class="ev-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.16em] border border-champagne-300/30 text-champagne-200 hover:bg-champagne-300/10">Thu</button>
+            <button type="button" data-ev="fri" class="ev-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.16em] border border-champagne-300/30 text-champagne-200 hover:bg-champagne-300/10">Fri</button>
+            <button type="button" data-ev="sat" class="ev-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.16em] border border-champagne-300/30 text-champagne-200 hover:bg-champagne-300/10">Sat</button>
+            <button type="button" data-ev="rest" class="ev-filter-btn px-3.5 py-2 sm:py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.16em] border border-champagne-300/30 text-champagne-200 hover:bg-champagne-300/10">Wed &amp; Sun</button>
+          </div>
+        </div>
+        <div id="evening-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
+      </div>
+
+      <!-- Nightly Evening Flexibility Sequence (Page 13) -->
+      <div class="reveal bg-parchment-100 text-ink-900 rounded-2xl p-5 sm:p-10 shadow-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-oxblood-900/15 mb-7">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.26em] text-champagne-600 mb-2">Every Evening · ~4 Minutes</p>
+            <h3 class="font-serif text-3xl sm:text-5xl text-oxblood-900">Evening flexibility</h3>
+            <p class="mt-2 text-sm text-ink-700 max-w-2xl">
+              After activity, let your breathing settle before you stretch. On a rest evening, begin with 5 min of easy walking. Hold each stretch for 20–30 seconds per side.
+            </p>
+          </div>
+          <button type="button" data-timer-sec="25" data-timer-label="Stretch Hold (Per Side)" class="launch-timer-btn w-full sm:w-auto justify-center shrink-0 inline-flex items-center gap-2 px-5 py-3 sm:py-2.5 rounded-full bg-oxblood-900 text-champagne-200 font-mono text-xs uppercase tracking-[0.18em] hover:bg-oxblood-800 transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Start 25s Stretch Timer</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-7">
+          <div class="p-5 rounded-xl bg-parchment-50 border border-parchment-300/80">
+            <span class="font-mono text-xs text-champagne-600 tracking-widest">01 / CALF</span>
+            <p class="mt-2 text-sm text-ink-700 leading-relaxed">Face a wall. Step one foot back, keep the rear heel down and lean forward gently.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-parchment-50 border border-parchment-300/80">
+            <span class="font-mono text-xs text-champagne-600 tracking-widest">02 / HIP FLEXOR</span>
+            <p class="mt-2 text-sm text-ink-700 leading-relaxed">Half-kneel on a pad. Gently tuck the pelvis and shift forward until you feel the front of the rear hip.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-parchment-50 border border-parchment-300/80">
+            <span class="font-mono text-xs text-champagne-600 tracking-widest">03 / HAMSTRING</span>
+            <p class="mt-2 text-sm text-ink-700 leading-relaxed">Rest one heel on a low step, bend the other knee slightly and tip forward from the hips.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-parchment-50 border border-parchment-300/80">
+            <span class="font-mono text-xs text-champagne-600 tracking-widest">04 / SHOULDER</span>
+            <p class="mt-2 text-sm text-ink-700 leading-relaxed">Bring one arm across your chest. Support it above the elbow and let your shoulder stay low.</p>
+          </div>
+        </div>
+
+        <div class="bg-parchment-200/80 rounded-xl p-4 sm:p-5 mb-6 text-sm text-ink-700">
+          <strong class="text-oxblood-900">About your follow-along video:</strong> <em>Daily Stretch Routine for Tight Muscles &amp; Full-Body Flexibility</em> is an optional alternative once you are warm. Use the written sequence as your nightly default and skip positions that feel forced.
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <a href="https://youtu.be/z4f8Aixhalc" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between p-4 rounded-xl border border-oxblood-900/15 bg-parchment-50 hover:border-oxblood-900/40 transition">
+            <span class="text-sm font-medium text-oxblood-900">Open your flexibility video</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-champagne-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+          </a>
+          <a href="https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between p-4 rounded-xl border border-oxblood-900/15 bg-parchment-50 hover:border-oxblood-900/40 transition">
+            <span class="text-sm font-medium text-oxblood-900">Warm-up &amp; cooldown · AHA</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-champagne-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+          </a>
+          <a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between p-4 rounded-xl border border-oxblood-900/15 bg-parchment-50 hover:border-oxblood-900/40 transition">
+            <span class="text-sm font-medium text-oxblood-900">Stretch instructions · Mayo Clinic</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-champagne-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CHAPTER IV — 12-WEEK PROGRESSION & TRAINING GUIDES (PAGES 16–21)
+       ======================== -->
+  <section id="progression-guides" class="relative py-20 sm:py-28 bg-parchment-100 overflow-hidden">
+    <div class="parallax-numeral absolute -left-4 sm:-left-8 top-12 font-serif text-[11rem] sm:text-[19rem] leading-none text-oxblood-900/[0.035] font-semibold" data-speed="-0.1">04</div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
+      <div class="mb-9">
+        <p class="reveal font-mono text-xs uppercase tracking-[0.28em] text-champagne-600 mb-2.5">Chapter IV · Training Guides</p>
+        <h2 class="reveal reveal-clip font-serif text-4xl sm:text-6xl text-oxblood-900 leading-[0.96]">
+          Twelve weeks of lifting
+        </h2>
+        <p class="reveal mt-3.5 text-ink-700 text-sm sm:text-base max-w-2xl">
+          Use the same setup, rep depth and effort each time you compare a lift. Start with all listed work sets in week one. For one-sided work, start on the weaker side, match reps, and allow the listed rest before repeating that side.
+        </p>
+      </div>
+
+      <div class="h-[1px] bg-oxblood-900/20 draw-rule mb-12"></div>
+
+      <!-- Scroll-Scrubbed Vertical Timeline (Page 16) -->
+      <div id="timeline-section" class="relative pl-7 sm:pl-12 mb-16">
+        <div class="absolute left-2.5 sm:left-4 top-2 bottom-2 w-[2px] bg-parchment-300">
+          <div id="timeline-fill" class="w-full bg-gradient-to-b from-oxblood-900 via-champagne-500 to-oxblood-900 h-0"></div>
+        </div>
+
+        <div class="space-y-7 sm:space-y-9">
+          <div data-lift-phase="1" class="lift-phase-card reveal relative">
+            <span class="absolute -left-[26px] sm:-left-[41px] top-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-oxblood-900 ring-4 ring-parchment-100"></span>
+            <div class="phase-box bg-parchment-50 border border-parchment-300 rounded-2xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start transition-all">
+              <div class="md:col-span-3 flex md:block items-baseline justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-champagne-600 block">Weeks</span>
+                <span class="font-serif text-3xl sm:text-4xl text-oxblood-900">01–03</span>
+              </div>
+              <div class="md:col-span-9">
+                <h3 class="font-serif text-2xl sm:text-3xl text-oxblood-900 mb-2">Establish your starting loads</h3>
+                <p class="text-sm text-ink-700 leading-relaxed">Pick a weight that allows the bottom of the rep range with the prescribed clean reps in reserve (RIR). A target of 2 RIR means you could do two more good reps. Log kilos per hand, reps on every set and final-set RIR.</p>
+              </div>
+            </div>
+          </div>
+
+          <div data-lift-phase="2" class="lift-phase-card reveal relative">
+            <span class="absolute -left-[26px] sm:-left-[41px] top-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-champagne-500 ring-4 ring-parchment-100"></span>
+            <div class="phase-box bg-parchment-50 border border-parchment-300 rounded-2xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start transition-all">
+              <div class="md:col-span-3 flex md:block items-baseline justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-champagne-600 block">Weeks</span>
+                <span class="font-serif text-3xl sm:text-4xl text-oxblood-900">04–08</span>
+              </div>
+              <div class="md:col-span-9">
+                <h3 class="font-serif text-2xl sm:text-3xl text-oxblood-900 mb-2">Earn the next weight</h3>
+                <p class="text-sm text-ink-700 leading-relaxed">Add one clean rep where you can. For 3 × 5–8, a log might read 7/6/5, then 7/7/6, then 8/7/7. When all sets reach 8 at the target effort in two comparable sessions, increase the load and rebuild.</p>
+              </div>
+            </div>
+          </div>
+
+          <div data-lift-phase="3" class="lift-phase-card reveal relative">
+            <span class="absolute -left-[26px] sm:-left-[41px] top-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-champagne-600 ring-4 ring-parchment-100"></span>
+            <div class="phase-box bg-parchment-50 border border-parchment-300 rounded-2xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start transition-all">
+              <div class="md:col-span-3 flex md:block items-baseline justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-champagne-600 block">Weeks</span>
+                <span class="font-serif text-3xl sm:text-4xl text-oxblood-900">09–11</span>
+              </div>
+              <div class="md:col-span-9">
+                <h3 class="font-serif text-2xl sm:text-3xl text-oxblood-900 mb-2">Work through a plateau</h3>
+                <p class="text-sm text-ink-700 leading-relaxed">Try the next weight on set one if you can reach the bottom of the range with good form. Use the old load for later sets. If several lifts lose reps at the same load and effort twice, halve accessory sets for a week, leave 2–3 reps in reserve on main lifts and review sleep and food.</p>
+              </div>
+            </div>
+          </div>
+
+          <div data-lift-phase="4" class="lift-phase-card reveal relative">
+            <span class="absolute -left-[26px] sm:-left-[41px] top-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-oxblood-900 ring-4 ring-parchment-100"></span>
+            <div class="phase-box bg-oxblood-900 text-parchment-50 rounded-2xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start shadow-lg transition-all">
+              <div class="md:col-span-3 flex md:block items-baseline justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-champagne-300 block">Week</span>
+                <span class="font-serif text-3xl sm:text-4xl text-champagne-200">12</span>
+              </div>
+              <div class="md:col-span-9">
+                <h3 class="font-serif text-2xl sm:text-3xl text-parchment-50 mb-2">Repeat your benchmarks</h3>
+                <p class="text-sm text-parchment-200/85 leading-relaxed">Use week-one loads, setups and effort for your benchmark sets. Record clean reps or hold time, then halve the remaining accessory sets, rounding up. Keep Wednesday easy and at your usual duration or shorter.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Field Manuals Tabs (Pages 17–21) -->
+      <div class="reveal bg-parchment-50 border border-parchment-400/60 rounded-2xl p-5 sm:p-9 shadow-sm">
+        <div class="flex flex-wrap gap-2 pb-5 border-b border-parchment-300 mb-7" role="tablist" aria-label="Training Guides">
+          <button type="button" data-guide="limits" class="guide-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Load Limits</button>
+          <button type="button" data-guide="cables" class="guide-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Cable Station</button>
+          <button type="button" data-guide="spec" class="guide-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Forearms &amp; Abs</button>
+          <button type="button" data-guide="food" class="guide-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Food &amp; Recovery</button>
+          <button type="button" data-guide="volume" class="guide-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Weekly Volume Chart</button>
+        </div>
+
+        <div id="guide-panel-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CHAPTER V — COMMITMENTS & INTERACTIVE LOGS (PAGES 14, 15, 21, 22)
+       ======================== -->
+  <section id="commitments-logs" class="relative py-20 sm:py-28 bg-parchment-50 border-t border-parchment-300/70 overflow-hidden">
+    <div class="parallax-numeral absolute -right-4 sm:-right-8 top-12 font-serif text-[11rem] sm:text-[19rem] leading-none text-oxblood-900/[0.03] font-semibold" data-speed="0.11">05</div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
+      <div class="mb-9">
+        <p class="reveal font-mono text-xs uppercase tracking-[0.28em] text-champagne-600 mb-2.5">Chapter V · Personal Standards &amp; Fillable Records</p>
+        <h2 class="reveal reveal-clip font-serif text-4xl sm:text-6xl text-oxblood-900 leading-[0.96]">
+          Practice &amp; records
+        </h2>
+        <p class="reveal mt-3.5 text-ink-700 text-sm sm:text-base max-w-2xl">
+          Every checkbox and log cell saves automatically in your browser. Track your weekly commitments, strength benchmarks, and Wednesday run readiness — or export a backup anytime.
+        </p>
+      </div>
+
+      <div class="h-[1px] bg-oxblood-900/20 draw-rule mb-10"></div>
+
+      <!-- Daily Commitments Grid (Page 14) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mb-12">
+        <div class="reveal luxury-card bg-parchment-100 border border-parchment-300 rounded-2xl p-6">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-champagne-600 mb-2">01 · Morning</p>
+          <h3 class="font-serif text-3xl text-oxblood-900 mb-4">On waking</h3>
+          <div class="space-y-4 text-sm text-ink-700">
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Body</span>
+              Brush for 2 minutes with fluoride toothpaste. Bathe or shower in the morning. Eat breakfast and have water with it. Refill your bottle for training.
+            </div>
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Training</span>
+              Do the scheduled morning session, including its warm-up and cooldown. Follow the evening build-up and count planned recovery as a completed day.
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal luxury-card bg-parchment-100 border border-parchment-300 rounded-2xl p-6" style="transition-delay: 80ms;">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-champagne-600 mb-2">02 · Midday</p>
+          <h3 class="font-serif text-3xl text-oxblood-900 mb-4">During the day</h3>
+          <div class="space-y-4 text-sm text-ink-700">
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Attention</span>
+              Use your phone for a named task. Put it out of reach for one 25-minute study block. Spend 10 minutes learning a language.
+            </div>
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Practice</span>
+              Read the Bhagavad Gita daily. Memorize one shloka by reading it aloud, covering it, then reciting it from memory.
+            </div>
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Conduct</span>
+              Keep your personal commitment to abstain from masturbation. When conflict starts, pause, lower your voice and step away before it becomes a fight.
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal luxury-card bg-parchment-100 border border-parchment-300 rounded-2xl p-6" style="transition-delay: 160ms;">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-champagne-600 mb-2">03 · Night</p>
+          <h3 class="font-serif text-3xl text-oxblood-900 mb-4">Before bed</h3>
+          <div class="space-y-3.5 text-sm text-ink-700">
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Home</span>
+              Wash plates after meals. Spend 5 minutes tidying your room. Put dirty clothes in laundry, wash when due, fold clean clothes.
+            </div>
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Recovery</span>
+              Eat dinner at the earliest practical time that fuels training. Drink regularly with meals and exercise. Second shower in evening. Brush for 2 minutes.
+            </div>
+            <div>
+              <span class="font-semibold text-oxblood-900 block">Sleep &amp; Grooming</span>
+              Protect 8–9 hours in bed with no late phone use. On Sunday, check grooming using clean personal tools.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Log Switcher -->
+      <div class="reveal bg-parchment-100 border border-parchment-400/70 rounded-2xl p-5 sm:p-8 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-parchment-300 mb-6">
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Interactive Records">
+            <button type="button" data-log="habits" class="log-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Weekly Habit Checklist</button>
+            <button type="button" data-log="benchmarks" class="log-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Strength Benchmarks</button>
+            <button type="button" data-log="runlog" class="log-tab px-3.5 sm:px-4 py-2 rounded-full font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] transition">Wednesday Run Log</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="save-status-badge" class="font-mono text-[11px] uppercase tracking-[0.16em] text-champagne-600 mr-1">Autosaved</span>
+            <button type="button" id="export-logs-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-champagne-500/40 bg-parchment-50 font-mono text-[11px] uppercase tracking-[0.14em] text-oxblood-900 hover:bg-champagne-200/50 transition">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              <span>Copy Backup</span>
+            </button>
+            <button type="button" id="reset-active-log-btn" class="px-3.5 py-1.5 rounded-full border border-oxblood-900/25 font-mono text-[11px] uppercase tracking-[0.14em] text-oxblood-900 hover:bg-oxblood-900 hover:text-parchment-50 transition">
+              Reset Tab
+            </button>
+          </div>
+        </div>
+
+        <div id="log-panel-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CHAPTER VI — RESEARCH NOTES & SOURCES (PAGES 23–24)
+       ======================== -->
+  <section id="research-notes" class="relative py-20 sm:py-28 bg-parchment-100 border-t border-parchment-300/70 overflow-hidden">
+    <div class="parallax-numeral absolute -left-4 sm:-left-8 top-12 font-serif text-[11rem] sm:text-[19rem] leading-none text-oxblood-900/[0.03] font-semibold" data-speed="-0.1">06</div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-9">
+        <div>
+          <p class="reveal font-mono text-xs uppercase tracking-[0.28em] text-champagne-600 mb-2.5">Chapter VI · Evidence Base</p>
+          <h2 class="reveal reveal-clip font-serif text-4xl sm:text-6xl text-oxblood-900 leading-[0.96]">
+            Research notes
+          </h2>
+          <p class="reveal mt-2.5 text-sm sm:text-base text-ink-700">Select any reference to open the peer-reviewed study or official guideline.</p>
+        </div>
+
+        <div class="reveal flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-ink-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="ref-search-input" type="search" placeholder="Filter studies..." aria-label="Filter research notes" class="w-full sm:w-48 pl-9 pr-3 py-2 rounded-full border border-oxblood-900/20 bg-parchment-50 text-xs text-ink-900 focus:outline-none focus:border-oxblood-900" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-ref-cat="all" class="ref-filter-btn px-3.5 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] bg-oxblood-900 text-parchment-50">All (21)</button>
+            <button type="button" data-ref-cat="strength" class="ref-filter-btn px-3.5 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] border border-oxblood-900/20 text-oxblood-900 hover:bg-oxblood-900/5">Strength &amp; Size</button>
+            <button type="button" data-ref-cat="recovery" class="ref-filter-btn px-3.5 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] border border-oxblood-900/20 text-oxblood-900 hover:bg-oxblood-900/5">Sport &amp; Recovery</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="h-[1px] bg-oxblood-900/20 draw-rule mb-8"></div>
+
+      <div id="references-list" class="divide-y divide-parchment-300 border-b border-parchment-300"></div>
+    </div>
+  </section>
+
+  <!-- ========================
+       SIGNATURE FOOTER
+       ======================== -->
+  <footer class="bg-oxblood-950 text-parchment-200 py-12 sm:py-14 border-t border-champagne-400/20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-5">
+      <div class="text-center sm:text-left">
+        <div class="font-serif text-2xl tracking-[0.14em] text-parchment-50">Project TITAN</div>
+        <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-champagne-300/70 mt-1">
+          Signature Edition · Twelve-Week Training Folio · Abhiram R Ajay
+        </p>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#hero" class="font-mono text-xs uppercase tracking-[0.2em] text-champagne-300 hover:text-parchment-50 transition">
+          Back to Cover ↑
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================
+       FLOATING INTERACTIVE REST / ROUND TIMER (MOBILE-PERFECT)
+       ======================== -->
+  <div id="floating-timer" class="hidden-timer fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-80 z-50 bg-oxblood-950/95 backdrop-blur-xl text-parchment-50 border border-champagne-400/35 rounded-2xl p-5 shadow-2xl">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span id="timer-label" class="font-mono text-[10px] uppercase tracking-[0.2em] text-champagne-300 truncate">Rest Timer</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="timer-sound-btn" class="text-champagne-300/80 hover:text-parchment-50 p-1" aria-label="Toggle chime sound" title="Toggle finish chime">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="close-timer-btn" class="text-parchment-200/60 hover:text-parchment-50 p-1" aria-label="Close timer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div id="timer-display" class="font-serif text-5xl text-center tracking-wider text-parchment-50 my-1.5 tabular-nums">01:30</div>
+    <div class="w-full h-1.5 bg-oxblood-800 rounded-full overflow-hidden mb-4">
+      <div id="timer-progress" class="h-full bg-gradient-to-r from-champagne-400 to-champagne-200 w-full transition-all duration-300"></div>
+    </div>
+    <div class="flex items-center justify-center gap-2 mb-3">
+      <button type="button" id="timer-toggle-btn" class="flex-1 py-2.5 rounded-full bg-champagne-300 text-oxblood-950 font-mono text-xs uppercase tracking-[0.18em] font-medium hover:bg-champagne-200 transition">Start</button>
+      <button type="button" id="timer-reset-btn" class="px-4 py-2.5 rounded-full border border-champagne-300/30 font-mono text-xs uppercase text-champagne-200 hover:bg-champagne-300/10 transition">Reset</button>
+    </div>
+    <div class="grid grid-cols-4 gap-1.5">
+      <button type="button" data-preset="60" class="timer-preset-btn py-1.5 rounded-lg bg-oxblood-800 text-[10px] font-mono text-champagne-200 hover:bg-oxblood-700 transition">60s</button>
+      <button type="button" data-preset="90" class="timer-preset-btn py-1.5 rounded-lg bg-oxblood-800 text-[10px] font-mono text-champagne-200 hover:bg-oxblood-700 transition">90s</button>
+      <button type="button" data-preset="120" class="timer-preset-btn py-1.5 rounded-lg bg-oxblood-800 text-[10px] font-mono text-champagne-200 hover:bg-oxblood-700 transition">2m</button>
+      <button type="button" data-preset="180" class="timer-preset-btn py-1.5 rounded-lg bg-oxblood-800 text-[10px] font-mono text-champagne-200 hover:bg-oxblood-700 transition">3m</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="titan-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-full bg-oxblood-900 text-champagne-200 border border-champagne-400/30 font-mono text-xs tracking-wider shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4 whitespace-nowrap"></div>
+
+  <script>
+    /* ================================================================
+       COMPLETE GROUNDED DATA FROM PROJECT TITAN - SIGNATURE EDITION PDF
+       ================================================================ */
+    const WEEK_SCHEDULE = [
+      { key: 'mon', day: 'Monday', morning: 'Upper A', morningPage: '03', evening: 'Kick mechanics & mobility', eveningKey: 'mon', eveningPage: '10' },
+      { key: 'tue', day: 'Tuesday', morning: 'Lower A', morningPage: '04', evening: 'Hand speed & rhythm', eveningKey: 'tue', eveningPage: '10' },
+      { key: 'wed', day: 'Wednesday', morning: '35-min treadmill', morningPage: '05', evening: 'Rest from kickboxing', eveningKey: 'rest', eveningPage: '12' },
+      { key: 'thu', day: 'Thursday', morning: 'Upper B', morningPage: '06', evening: 'Non-contact flow', eveningKey: 'thu', eveningPage: '11' },
+      { key: 'fri', day: 'Friday', morning: 'Lower B', morningPage: '07', evening: 'Boxing rhythm', eveningKey: 'fri', eveningPage: '11' },
+      { key: 'sat', day: 'Saturday', morning: 'Specialization', morningPage: '08', evening: 'Conditioning intervals', eveningKey: 'sat', eveningPage: '12' },
+      { key: 'sun', day: 'Sunday', morning: 'Rest or easy movement', morningPage: '12', evening: 'Rest from kickboxing', eveningKey: 'rest', eveningPage: '12' }
+    ];
+
+    const MORNING_SESSIONS = {
+      mon: {
+        dayLabel: 'Morning / Monday',
+        title: 'Upper A',
+        subtitle: 'Heavy flat press · horizontal pull · Forearms A',
+        warmup: '5 min easy bike. Circle shoulders, then do 2–3 increasingly heavy flat-press sets and one light row set.',
+        cooldown: 'Walk 5 min, easing down. Hold a gentle doorway chest stretch and a supported lat stretch for 20 s per side.',
+        footnote: 'Effort = clean reps left. 1* = leave one rep, or 0–1 on the last set. One-sided work is per side.',
+        noteTitle: 'Make the 30 kg row repeatable',
+        noteBody: 'You’ve tried a 30 kg row. Use a load you can control for the full range. Keep the bench support, torso angle and reach consistent. Log kilograms per hand.',
+        exercises: [
+          { no: '01', name: 'Flat dumbbell bench press', cue: 'Use the same bench and bottom position each week.', sets: '4 × 5–8', rest: '3–4 min', restSec: 210, effort: '1–2' },
+          { no: '02', name: 'Bench-braced one-arm row', cue: 'Lead with your elbow. Keep your torso still.', sets: '3 × 6–8', rest: '2–3 min', restSec: 150, effort: '1–2' },
+          { no: '03', name: 'Seated dumbbell shoulder press', cue: 'Use an upright backrest. Keep ribs over hips.', sets: '2 × 6–10', rest: '2–3 min', restSec: 150, effort: '1–2' },
+          { no: '04', name: 'Single-arm cable lat pulldown', cue: 'Half-kneel facing the high pulley.', sets: '3 × 8–12', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '05', name: 'Single-arm cable lateral raise', cue: 'Raise your arm slightly forward of your side.', sets: '3 × 12–20', rest: '75–90 s', restSec: 85, effort: '1*' },
+          { no: '06', name: 'Standing EZ-bar curl', cue: 'Keep elbows steady. Lower to a comfortable stretch.', sets: '3 × 6–10', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '07', name: 'Supported palm-up wrist curl', cue: 'Support your forearm on your thigh or a bench.', sets: '3 × 8–12', rest: '90 s', restSec: 90, effort: '1–2' },
+          { no: '08', name: 'Supported wrist extension', cue: 'Palm down. Lift the back of your hand smoothly.', sets: '2 × 12–20', rest: '75–90 s', restSec: 85, effort: '2' },
+          { no: '09', name: 'Short-bar cable pressdown', cue: 'Keep upper arms still as you straighten your elbows.', sets: '3 × 8–12', rest: '90 s', restSec: 90, effort: '1*' }
+        ]
+      },
+      tue: {
+        dayLabel: 'Morning / Tuesday',
+        title: 'Lower A',
+        subtitle: 'Hip-hinge strength · straight-knee calves · Abs A',
+        warmup: '5 min easy bike. Do 6 hinges, 6 squats and 2 easy jumps. After jumping, take 2–3 lighter RDL sets.',
+        cooldown: 'Walk easily for 5 min. Hold a wall calf stretch and a half-kneeling hip-flexor stretch for 20 s per side.',
+        footnote: 'Effort = clean reps left. Fast = jump with intent. Control = keep position. One-sided work is per side.',
+        noteTitle: 'Keep grip fresh for the hinge',
+        noteBody: 'Use the same split-squat stance on Tuesday and Friday. If grip limits your deadlift on two comparable Tuesdays, remove one Monday wrist-curl set for a week.',
+        exercises: [
+          { no: '01', name: 'Countermovement jump', cue: 'Reset each rep. Stop if height or landing control drops.', sets: '3 × 3', rest: '90–120 s', restSec: 105, effort: 'Fast' },
+          { no: '02', name: 'Dumbbell Romanian deadlift', cue: 'Keep weights close. Stop when your hips stop hinging.', sets: '3 × 5–8', rest: '3 min', restSec: 180, effort: '1–2' },
+          { no: '03', name: 'Bulgarian split squat', cue: 'Brace your rear foot on a stable bench. Mark your stance.', sets: '3 × 8–12', rest: '2–3 min', restSec: 150, effort: '1–2' },
+          { no: '04', name: 'Goblet squat', cue: 'Use repeatable depth and keep your whole foot planted.', sets: '2 × 10–15', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '05', name: 'Weighted floor crunch', cue: 'Hold a dumbbell at your chest. Curl ribs toward pelvis.', sets: '3 × 8–12', rest: '90–120 s', restSec: 105, effort: '1–2' },
+          { no: '06', name: 'Reverse crunch', cue: 'Lift your tailbone. Lower without swinging your legs.', sets: '2 × 10–15', rest: '75–90 s', restSec: 85, effort: '1–2' },
+          { no: '07', name: 'Pallof press', cue: 'Stand side-on, stay square and pause for 2 seconds.', sets: '2 × 8–12', rest: '60–90 s', restSec: 75, effort: 'Control' },
+          { no: '08', name: 'Standing cable hamstring curl', cue: 'Use the low pulley and ankle cuff. Keep your thigh still.', sets: '2 × 10–15', rest: '90 s', restSec: 90, effort: '1–2' },
+          { no: '09', name: 'Supported standing calf raise', cue: 'Use one leg. Pause at the bottom, then rise fully.', sets: '3 × 8–12', rest: '90 s', restSec: 90, effort: '1' }
+        ]
+      },
+      wed: {
+        type: 'treadmill',
+        dayLabel: 'Morning / Wednesday',
+        title: 'The treadmill run',
+        subtitle: 'A steady run between Tuesday’s hinges and Friday’s heavy split squats.'
+      },
+      thu: {
+        dayLabel: 'Morning / Thursday',
+        title: 'Upper B',
+        subtitle: 'Lat strength · upper chest · Forearms B',
+        warmup: '5 min easy walk. Do 8 arm circles, then 2–3 light-to-moderate pulldown sets and one light incline press set.',
+        cooldown: 'Walk 5 min, slowing gradually. Hold a gentle cross-body shoulder stretch and wall calf stretch for 20 s per side.',
+        footnote: 'Effort = clean reps left. 1* = leave one rep, or 0–1 on the last set. One-sided work is per side.',
+        noteTitle: 'Track your heavy pulldown',
+        noteBody: 'Start with heavy pulldowns while fresh. Repeat the pulley height and kneeling distance each week. Log Thursday’s lighter flat press separately from Monday’s heavy press.',
+        exercises: [
+          { no: '01', name: 'Single-arm cable lat pulldown', cue: 'Repeat the same pulley height and kneeling distance.', sets: '3 × 6–10', rest: '2–3 min', restSec: 150, effort: '1–2' },
+          { no: '02', name: 'Low-incline dumbbell press', cue: 'Use a low incline. Record your bench notch.', sets: '4 × 6–10', rest: '3 min', restSec: 180, effort: '1–2' },
+          { no: '03', name: 'Chest-supported dumbbell row', cue: 'Keep chest against the bench and elbows a little wider.', sets: '3 × 8–12', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '04', name: 'Flat dumbbell bench press', cue: 'Go lighter than Monday. Use the same bottom position.', sets: '2 × 8–12', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '05', name: 'Dumbbell hammer curl', cue: 'Keep thumbs up and your torso still.', sets: '3 × 6–10', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '06', name: 'Supported forearm pronation', cue: 'Use a very light offset grip with your forearm supported.', sets: '2 × 10–15', rest: '75–90 s', restSec: 85, effort: '2–3' },
+          { no: '07', name: 'Dumbbell lateral raise', cue: 'Keep the elbow bend the same going up and down.', sets: '3 × 12–20', rest: '75–90 s', restSec: 85, effort: '1*' },
+          { no: '08', name: 'Overhead cable triceps extension', cue: 'Use a D-handle or hold one dumbbell with both hands.', sets: '3 × 10–15', rest: '90 s', restSec: 90, effort: '1–2' },
+          { no: '09', name: 'Supported standing calf raise', cue: 'Use one leg. Match Tuesday’s range at a lighter load.', sets: '3 × 12–20', rest: '90 s', restSec: 90, effort: '1' }
+        ]
+      },
+      fri: {
+        dayLabel: 'Morning / Friday',
+        title: 'Lower B',
+        subtitle: 'Single-leg strength · glutes · rear delts and traps',
+        warmup: 'Cycle easily for 5 min. Do 4 reverse lunges per side and 2 easy jumps. After jumping, ramp up the split squat in 2–3 sets.',
+        cooldown: 'Walk easily for 5 min. Hold a supported standing quad stretch and a seated glute stretch for 20 s per side.',
+        footnote: 'Effort = clean reps left. 1* = one left, or 0–1 on the last set. Fast = jump with intent. Reps are per side on one-sided lifts.',
+        noteTitle: 'Let your legs set the limit',
+        noteBody: 'If balance ends a split-squat set early, hold a fixed support with one hand and a dumbbell in the other. Track this version separately and keep your foot position consistent.',
+        exercises: [
+          { no: '01', name: 'Bodyweight squat jump', cue: 'Pause briefly in a shallow squat before each jump.', sets: '2 × 3', rest: '90–120 s', restSec: 105, effort: 'Fast' },
+          { no: '02', name: 'Bulgarian split squat', cue: 'Use Tuesday’s stance and a heavier matched pair.', sets: '3 × 6–8', rest: '3 min', restSec: 180, effort: '1–2' },
+          { no: '03', name: 'Dumbbell hip thrust', cue: 'Brace the bench securely. Extend your hips to finish.', sets: '3 × 8–12', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '04', name: 'Dumbbell reverse lunge', cue: 'Step back to the same spot. Push through your front leg.', sets: '2 × 8–12', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '05', name: 'Kickstand dumbbell Romanian deadlift', cue: 'Use rear toes for balance. Let the front leg do the work.', sets: '2 × 8–12', rest: '2 min', restSec: 120, effort: '1–2' },
+          { no: '06', name: 'Standing cable hamstring curl', cue: 'Keep your thigh steady. Pause briefly with the knee bent.', sets: '2 × 10–15', rest: '90 s', restSec: 90, effort: '1–2' },
+          { no: '07', name: 'Incline-bench rear-delt raise', cue: 'Support your chest on the bench. Open arms out wide.', sets: '2 × 12–20', rest: '75–90 s', restSec: 85, effort: '1*' },
+          { no: '08', name: 'Dumbbell shrug', cue: 'Lift shoulders straight up, pause, then lower fully.', sets: '2 × 8–15', rest: '90–120 s', restSec: 105, effort: '2' }
+        ]
+      },
+      sat: {
+        dayLabel: 'Morning / Saturday',
+        title: 'Specialization',
+        subtitle: 'Forearms C · Abs B · biceps and calves',
+        warmup: 'Walk for 5 min. Open and close hands 10 times. Rehearse wrist curls for 1–2 light sets and cable crunches for one light set.',
+        cooldown: 'Walk easily for 5 min. Gently stretch the wrist flexors and calves for 20 s per side, keeping fingers relaxed.',
+        footnote: 'Effort = clean reps left. 1* = one left, or 0–1 on the last set. Control / Hold = stop with position intact. One-sided work is per side.',
+        noteTitle: 'Keep Monday’s row strong',
+        noteBody: 'Finish timed holds with several seconds in reserve. If grip limits Monday’s rows on two comparable sessions, drop one Saturday farmer-hold set first.',
+        exercises: [
+          { no: '01', name: 'Supported palm-up wrist curl', cue: 'Use Monday’s setup with a lighter working weight.', sets: '2 × 12–18', rest: '90 s', restSec: 90, effort: '1–2' },
+          { no: '02', name: 'Kneeling cable crunch', cue: 'Repeat the kneeling distance and keep your hips quiet.', sets: '4 × 8–12', rest: '90–120 s', restSec: 105, effort: '1–2' },
+          { no: '03', name: 'Paused reverse crunch', cue: 'Hold the pelvic lift for a full second.', sets: '2 × 8–12', rest: '90 s', restSec: 90, effort: '1–2' },
+          { no: '04', name: 'Long-lever plank', cue: 'Reach elbows forward. Keep breathing and hold position.', sets: '2 × 15–30 s', rest: '75–90 s', restSec: 85, effort: 'Control' },
+          { no: '05', name: 'Seated palm-up dumbbell curl', cue: 'Start with arms long. Keep your upper arms still.', sets: '2 × 10–15', rest: '90 s', restSec: 90, effort: '1*' },
+          { no: '06', name: 'Neutral-grip elbow hold at 90°', cue: 'Keep your elbow by your side and thumb up.', sets: '2 × 15–25 s', rest: '90–120 s', restSec: 105, effort: 'Hold' },
+          { no: '07', name: 'Seated dumbbell calf raise', cue: 'Support the weight on your thigh just above the knee.', sets: '2 × 12–20', rest: '90 s', restSec: 90, effort: '1' },
+          { no: '08', name: 'Heavy dumbbell farmer hold', cue: 'Stand tall with matched dumbbells. Log load per hand.', sets: '2 × 20–40 s', rest: '2 min', restSec: 120, effort: 'Hold' }
+        ]
+      }
+    };
+
+    const EVENING_SESSIONS = [
+      {
+        key: 'mon',
+        day: 'Monday',
+        title: 'Kick mechanics',
+        timerSec: 90,
+        timerLabel: 'Monday · 90s Kick Round',
+        rows: [
+          ['Warm-up', 'Walk or march for 3 min. Add 6 ankle rocks, 6 supported knee lifts and 4 shallow side lunges per side. Finish with 1 min of easy steps.'],
+          ['Practice', 'Up to 4 × 90 s of relaxed, non-contact kick practice with movements you already know. Walk 60 s between rounds. Use a comfortable height and finish each repetition balanced.'],
+          ['Mobility', 'Do 1 × 5 slow, supported Cossack squats per side in a comfortable range. For extra hip control, use unweighted knee lifts.'],
+          ['Cooldown', 'Walk 5 min, slowing gradually. Finish with the nightly flexibility sequence.']
+        ]
+      },
+      {
+        key: 'tue',
+        day: 'Tuesday',
+        title: 'Hand speed & rhythm',
+        timerSec: 60,
+        timerLabel: 'Tuesday · 60s Shadowbox',
+        rows: [
+          ['Warm-up', 'March for 3 min. Add 8 shoulder rolls, 6 gentle trunk turns per side and 1 min of easy shadowboxing.'],
+          ['Practice', 'Up to 5 × 60 s of light, non-contact shadowboxing. Alternate 15 s of relaxed rhythm with 15 s at an easy pace. Walk 60 s between rounds. Keep your shoulders relaxed.'],
+          ['Cable option', 'In place of one round, do 1 × 8 light standing cable chest presses per side. Set the handle at chest height and control the return.'],
+          ['Cooldown', 'Walk easily for 5 min. Let the arms swing loosely, then follow the nightly sequence.']
+        ]
+      },
+      {
+        key: 'thu',
+        day: 'Thursday',
+        title: 'Kickboxing flow',
+        timerSec: 90,
+        timerLabel: 'Thursday · 90s Flow Round',
+        rows: [
+          ['Warm-up', 'Walk or step side to side for 3 min. Add 6 ankle rocks and 5 supported hip circles per side. Rehearse familiar movements slowly for 1 min.'],
+          ['Practice', 'Up to 5 × 90 s of easy, non-contact punch-and-kick flow from class, with 60 s walking between rounds. Use a wall for 1 × 5 slow, supported knee lifts per side if you want more balance practice.'],
+          ['Cooldown', 'Walk for 5 min, reducing pace. Include the hip-flexor and calf stretches in the nightly sequence.']
+        ]
+      },
+      {
+        key: 'fri',
+        day: 'Friday',
+        title: 'Boxing rhythm',
+        timerSec: 60,
+        timerLabel: 'Friday · 60s Boxing Rhythm',
+        rows: [
+          ['Warm-up', 'March for 3 min, then do 8 shoulder circles and 6 easy trunk turns per side. Spend 1 min shadowboxing slowly.'],
+          ['Practice', 'Up to 5 × 60 s of familiar non-contact shadowboxing with 60 s easy walking. Use a song or metronome for rhythm. Keep steps small after the morning split squats.'],
+          ['Cable option', 'In place of one round, do 1 × 8 Pallof presses per side. Use light resistance and pause with your hands in front of your chest.'],
+          ['Cooldown', 'Walk for 5 min. Let the upper body relax, then move into the nightly flexibility sequence.']
+        ]
+      },
+      {
+        key: 'sat',
+        day: 'Saturday',
+        title: 'Conditioning',
+        timerSec: 20,
+        timerLabel: 'Saturday · 20s Brisk Interval',
+        rows: [
+          ['Warm-up', 'Walk or cycle for 5 min. Add 6 ankle rocks per side and two 15 s pickups on the bike, each followed by 30 s easy.'],
+          ['Intervals', 'On a bike or with low-impact fast marching, do up to 6 × 20 s brisk / 60 s easy. Stay around 6–7 out of 10 on the brisk segments. Begin with two rounds under the build-up.'],
+          ['Optional', 'If you already know four-way neck isometrics and they feel comfortable, use one gentle 5 s hold in each direction against your hand. Keep your head still and breathe freely.'],
+          ['Cooldown', 'Pedal or walk easily for 5 min. Follow with the nightly sequence. If Friday’s lifting left your legs heavy, take an easy walk instead of intervals.']
+        ]
+      },
+      {
+        key: 'rest',
+        day: 'Wednesday & Sunday',
+        title: 'Recovery',
+        timerSec: 0,
+        timerLabel: '',
+        rows: [
+          ['Wednesday', 'The morning treadmill includes a 5 min walking warm-up and 5 min walking cooldown. In the evening, use gentle flexibility or rest.'],
+          ['Sunday AM', 'Choose full rest, a 20–30 min easy walk or 15–20 min gentle yoga. For the walk, take the first and last 5 min slowly. For yoga, begin with 3 min easy marching and finish with 2 min relaxed breathing.'],
+          ['Sunday PM', 'Rest from kickboxing. If you want movement, warm up with an easy walk and do the short evening stretch. Full rest counts as following the plan.']
+        ]
+      }
+    ];
+
+    const HABITS = [
+      'Morning session or planned recovery',
+      'Evening practice or scheduled rest',
+      'Evening flexibility or full recovery',
+      'Breakfast eaten',
+      'Water with meals and around training',
+      'Dinner at the earliest practical time',
+      'Morning and evening bath or shower',
+      'Teeth brushed morning and night',
+      'Room, dishes and laundry in order',
+      'Phone used deliberately',
+      'Daily study block completed',
+      'Language practice completed',
+      'Gita read and one shloka memorized',
+      'Personal abstinence commitment kept',
+      'Handled conflict peacefully',
+      '8–9 hours reserved for sleep'
+    ];
+
+    const BENCHMARKS = [
+      { id: 'flat_press', name: 'Flat dumbbell press', day: 'MON', main: true },
+      { id: 'one_arm_row', name: 'One-arm row', day: 'MON', main: true },
+      { id: 'rdl', name: 'Romanian deadlift', day: 'TUE', main: true },
+      { id: 'bss', name: 'Bulgarian split squat', day: 'FRI', main: true },
+      { id: 'pulldown', name: 'Single-arm pulldown', day: 'THU', main: false },
+      { id: 'wrist_curl', name: 'Supported wrist curl', day: 'MON', main: false },
+      { id: 'farmer_hold', name: 'Farmer hold', day: 'SAT', main: false },
+      { id: 'cable_crunch', name: 'Cable crunch', day: 'SAT', main: false },
+      { id: 'calf_raise', name: 'Standing calf raise', day: 'TUE', main: false }
+    ];
+
+    const REFERENCES = [
+      { no: '01', cat: 'strength', tag: 'RESISTANCE TRAINING', title: 'ACSM position stand (2026)', desc: 'Heavier loads support strength gains. Weekly sets influence muscle growth.', url: 'https://pubmed.ncbi.nlm.nih.gov/41843416/' },
+      { no: '02', cat: 'strength', tag: 'LOADING', title: 'Currier et al. (2023)', desc: 'A range of loads built muscle. Heavier loads produced the largest gains in maximal strength.', url: 'https://pubmed.ncbi.nlm.nih.gov/37414459/' },
+      { no: '03', cat: 'strength', tag: 'EFFORT', title: 'Robinson et al. (2024)', desc: 'Stopping closer to failure was associated with more muscle growth across studies.', url: 'https://pubmed.ncbi.nlm.nih.gov/38970765/' },
+      { no: '04', cat: 'strength', tag: 'EQUIPMENT', title: 'Haugen et al. (2023)', desc: 'Machines and free weights built similar muscle. Strength gains favored the equipment practiced.', url: 'https://pubmed.ncbi.nlm.nih.gov/37582807/' },
+      { no: '05', cat: 'strength', tag: 'UNILATERAL WORK', title: 'Kassiano et al. (2025)', desc: 'One-limb and two-limb training built similar muscle. Strength gains favored the version practiced.', url: 'https://pubmed.ncbi.nlm.nih.gov/39794667/' },
+      { no: '06', cat: 'strength', tag: 'WEEKLY VOLUME', title: 'Pelland et al. (2026)', desc: 'More weekly sets were linked to larger gains, with smaller gains from each additional set.', url: 'https://pubmed.ncbi.nlm.nih.gov/41343037/' },
+      { no: '07', cat: 'strength', tag: 'SET REST', title: 'Singer et al. (2024)', desc: 'Resting longer than one minute between sets may offer a small muscle-growth benefit.', url: 'https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1429789/full' },
+      { no: '08', cat: 'strength', tag: 'LATERAL RAISES', title: 'Larsen et al. (2025)', desc: 'Cable and dumbbell lateral raises produced similar growth in the side deltoid in this trial.', url: 'https://pubmed.ncbi.nlm.nih.gov/40692697/' },
+      { no: '09', cat: 'strength', tag: 'TRICEPS', title: 'Maeo et al. (2023)', desc: 'In this trial, overhead cable extensions grew the triceps more than extensions with arms at the sides.', url: 'https://pubmed.ncbi.nlm.nih.gov/35819335/' },
+      { no: '10', cat: 'strength', tag: 'CALVES', title: 'Kinoshita et al. (2023)', desc: 'Standing calf raises grew the gastrocnemius more than seated raises over 12 weeks.', url: 'https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2023.1272106/full' },
+      { no: '11', cat: 'recovery', tag: 'ARM WRESTLING', title: 'Coletta et al. (2025)', desc: 'Nine competitive arm wrestlers had larger forearm measurements than nine strength-trained athletes.', url: 'https://pubmed.ncbi.nlm.nih.gov/40030076/' },
+      { no: '12', cat: 'recovery', tag: 'INJURIES', title: 'Ogawa et al. (2022)', desc: 'Reported arm-wrestling injuries included spiral fractures of the upper arm bone.', url: 'https://pubmed.ncbi.nlm.nih.gov/37588473/' },
+      { no: '13', cat: 'recovery', tag: 'PROTEIN', title: 'Morton et al. (2018)', desc: 'Average lean-mass gains leveled off near a daily protein intake of 1.6 g/kg in adults who lifted.', url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/' },
+      { no: '14', cat: 'recovery', tag: 'ENERGY INTAKE', title: 'Helms et al. (2023)', desc: 'In a small trial of lifters, faster weight gain was linked most clearly to thicker skinfolds.', url: 'https://pubmed.ncbi.nlm.nih.gov/37914977/' },
+      { no: '15', cat: 'recovery', tag: 'SLEEP', title: 'NIH / NHLBI (2022)', desc: 'Sleep guidance for ages 13 to 18 recommends 8 to 10 hours per day.', url: 'https://www.nhlbi.nih.gov/health/sleep/how-much-sleep' },
+      { no: '16', cat: 'recovery', tag: 'BONE LOADING', title: 'NIH / NIAMS (2023)', desc: 'Weight-bearing activities and resistance exercise help keep bones strong.', url: 'https://www.niams.nih.gov/health-topics/exercise-your-bone-health' },
+      { no: '17', cat: 'recovery', tag: 'BONE NUTRITION', title: 'NIH / NIAMS (2023)', desc: 'Calcium helps build bone. Vitamin D helps your body absorb calcium.', url: 'https://www.niams.nih.gov/health-topics/calcium-and-vitamin-d-important-bone-health' },
+      { no: '18', cat: 'recovery', tag: 'ABDOMINALS', title: 'Rutkowska-Kucharska & Szpala (2018)', desc: 'A small curl-up study measured increases in the size of several trunk muscles after four weeks.', url: 'https://journals.sagepub.com/doi/10.3233/BMR-169780' },
+      { no: '19', cat: 'recovery', tag: 'CONCURRENT TRAINING', title: 'Schumann et al. (2022)', desc: 'Adding aerobic training generally preserved average gains in muscle size and maximal strength.', url: 'https://pubmed.ncbi.nlm.nih.gov/34757594/' },
+      { no: '20', cat: 'recovery', tag: 'TALK TEST', title: 'CDC (2025)', desc: 'The talk test uses how easily you can speak during exercise to judge your effort.', url: 'https://www.cdc.gov/physical-activity-basics/measuring/index.html' },
+      { no: '21', cat: 'recovery', tag: 'WALK / JOG', title: 'NHS Couch to 5K', desc: 'Begin with short jogs and walking breaks. Walk for five minutes to warm up and cool down.', url: 'https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/' }
+    ];
+
+    /* ================================================================
+       PERSISTENT STATE (SAFE LOCALSTORAGE WRAPPER)
+       ================================================================ */
+    const STORAGE_KEY = 'project_titan_signature_state_v1';
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign({
+            activeWeek: 1,
+            bodyWeightKg: 62.5,
+            checkedExercises: {},
+            exerciseLoads: {},
+            habitWeekStart: '',
+            habits: {},
+            benchmarks: {},
+            runLog: {}
+          }, parsed);
+        }
+      } catch (e) {}
+      return {
+        activeWeek: 1,
+        bodyWeightKg: 62.5,
+        checkedExercises: {},
+        exerciseLoads: {},
+        habitWeekStart: '',
+        habits: {},
+        benchmarks: {},
+        runLog: {}
+      };
+    }
+
+    let appState = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      const badge = document.getElementById('save-status-badge');
+      if (badge) {
+        badge.textContent = 'Saved just now';
+        clearTimeout(badge._t);
+        badge._t = setTimeout(() => { badge.textContent = 'Autosaved'; }, 1500);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('titan-toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    /* ================================================================
+       ACTIVE WEEK & SMART TODAY ENGINE
+       ================================================================ */
+    function applyActiveWeek(weekNum) {
+      const wk = Math.min(12, Math.max(1, parseInt(weekNum, 10) || 1));
+      appState.activeWeek = wk;
+      saveState();
+
+      const sel = document.getElementById('active-week-select');
+      if (sel) sel.value = String(wk);
+      const badge = document.getElementById('hero-week-badge');
+      if (badge) badge.textContent = `Week ${String(wk).padStart(2, '0')} / 12`;
+
+      // Highlight Evening Phase (1: wk1-2, 2: wk3-8, 3: wk9-12)
+      const evPhase = wk <= 2 ? 1 : (wk <= 8 ? 2 : 3);
+      document.querySelectorAll('.ev-phase-card').forEach(card => {
+        const match = parseInt(card.dataset.evPhase, 10) === evPhase;
+        card.classList.toggle('border-champagne-300', match);
+        card.classList.toggle('ring-1', match);
+        card.classList.toggle('ring-champagne-300/40', match);
+        const pill = card.querySelector('.ev-phase-pill');
+        if (pill) pill.classList.toggle('hidden', !match);
+      });
+
+      // Highlight 12-Week Lifting Phase (1: 1-3, 2: 4-8, 3: 9-11, 4: 12)
+      const liftPhase = wk <= 3 ? 1 : (wk <= 8 ? 2 : (wk <= 11 ? 3 : 4));
+      document.querySelectorAll('.lift-phase-card').forEach(card => {
+        const match = parseInt(card.dataset.liftPhase, 10) === liftPhase;
+        const box = card.querySelector('.phase-box');
+        if (box) {
+          box.classList.toggle('ring-2', match);
+          box.classList.toggle('ring-champagne-500', match);
+        }
+      });
+    }
+
+    function initTodayBanner() {
+      const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const todayKey = dayMap[new Date().getDay()] || 'mon';
+      const entry = WEEK_SCHEDULE.find(w => w.key === todayKey) || WEEK_SCHEDULE[0];
+
+      const lbl = document.getElementById('today-day-label');
+      const txt = document.getElementById('today-session-text');
+      const btn = document.getElementById('jump-today-btn');
+      if (lbl) lbl.textContent = `Today · ${entry.day}`;
+      if (txt) txt.textContent = `${entry.morning}  ·  ${entry.evening}`;
+      if (btn) {
+        btn.addEventListener('click', () => {
+          if (todayKey === 'sun') {
+            setEveningFilter('rest');
+            document.getElementById('evening-practice').scrollIntoView({ behavior: 'smooth' });
+          } else {
+            selectMorningDay(todayKey);
+            document.getElementById('morning-studio').scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      }
+      return todayKey;
+    }
+
+    /* ================================================================
+       THREE.JS 3D SCULPTURAL TORUS KNOT (VIEWPORT-PAUSED FOR 60FPS)
+       ================================================================ */
+    function initHero3DKnot() {
+      const canvas = document.getElementById('titan-knot-canvas');
+      const wrap = document.getElementById('hero-3d-wrap');
+      const heroSec = document.getElementById('hero');
+      if (!canvas || !wrap || typeof THREE === 'undefined') return;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      camera.position.set(0, 0, 6.2);
+
+      // Sculptural braided golden-bronze torus knot
+      const isMobile = window.innerWidth < 640;
+      const geometry = new THREE.TorusKnotGeometry(1.22, 0.34, isMobile ? 130 : 200, isMobile ? 22 : 32, 2, 3);
+      const material = new THREE.MeshStandardMaterial({
+        color: 0xd9ba8e,
+        metalness: 0.66,
+        roughness: 0.30,
+        flatShading: true
+      });
+      const knot = new THREE.Mesh(geometry, material);
+      scene.add(knot);
+
+      // Delicate wireframe halo
+      const wireGeo = new THREE.TorusKnotGeometry(1.24, 0.35, 72, 10, 2, 3);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0xf4e3c5,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.08
+      });
+      knot.add(new THREE.Mesh(wireGeo, wireMat));
+
+      // Subtle floating golden dust motes
+      const dustCount = isMobile ? 28 : 55;
+      const dustPositions = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        const r = 2.1 + Math.random() * 1.4;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        dustPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        dustPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        dustPositions[i * 3 + 2] = r * Math.cos(phi);
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+      const dustMat = new THREE.PointsMaterial({ color: 0xefe0c6, size: 0.032, transparent: true, opacity: 0.55 });
+      const dust = new THREE.Points(dustGeo, dustMat);
+      scene.add(dust);
+
+      // Warm museum lighting
+      scene.add(new THREE.AmbientLight(0x4a202d, 1.4));
+      const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.3);
+      keyLight.position.set(4, 5, 5);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xd4a36a, 1.5);
+      rimLight.position.set(-5, -3, 2);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.PointLight(0x8c2f4b, 1.5, 14);
+      fillLight.position.set(0, -4, 3);
+      scene.add(fillLight);
+
+      function resize() {
+        const w = wrap.clientWidth || 280;
+        const h = wrap.clientHeight || 280;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+      let targetRotX = 0.25, targetRotY = 0;
+      let scrollSpin = 0;
+      let heroVisible = true;
+      let rafId = null;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (isDragging) {
+          targetRotY += (e.clientX - prevX) * 0.008;
+          targetRotX += (e.clientY - prevY) * 0.008;
+          prevX = e.clientX;
+          prevY = e.clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('scroll', () => {
+        scrollSpin = window.scrollY * 0.0024;
+      }, { passive: true });
+
+      function animate(t) {
+        if (!heroVisible) {
+          rafId = null;
+          return;
+        }
+        rafId = requestAnimationFrame(animate);
+        const time = t * 0.00045;
+        if (!isDragging) targetRotY += 0.003;
+        knot.rotation.y += (targetRotY + scrollSpin - knot.rotation.y) * 0.06;
+        knot.rotation.x += (targetRotX + Math.sin(time) * 0.16 - knot.rotation.x) * 0.06;
+        knot.position.y = Math.sin(time * 1.4) * 0.07;
+        dust.rotation.y = time * 0.22;
+        dust.rotation.x = time * 0.08;
+        renderer.render(scene, camera);
+      }
+
+      // Auto-pause WebGL when Hero leaves viewport for peak scroll performance
+      if (heroSec && 'IntersectionObserver' in window) {
+        const heroIO = new IntersectionObserver((entries) => {
+          heroVisible = entries[0].isIntersecting;
+          if (heroVisible && !rafId) rafId = requestAnimationFrame(animate);
+        }, { threshold: 0.01 });
+        heroIO.observe(heroSec);
+      }
+      rafId = requestAnimationFrame(animate);
+    }
+
+    /* ================================================================
+       RENDER CHAPTER I — WEEKLY INDEX
+       ================================================================ */
+    function renderWeekIndex(todayKey) {
+      const mList = document.getElementById('week-morning-list');
+      const eList = document.getElementById('week-evening-list');
+      if (!mList || !eList) return;
+
+      mList.innerHTML = WEEK_SCHEDULE.map(row => {
+        const isToday = row.key === todayKey;
+        return `
+          <button type="button" data-jump-morning="${row.key}" class="w-full py-3.5 px-2.5 -mx-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-parchment-200/75 transition group ${isToday ? 'bg-parchment-200/55' : ''}">
+            <span class="font-serif text-lg sm:text-2xl text-ink-900 w-24 sm:w-32 shrink-0 flex items-center gap-1.5">
+              ${row.day}
+              ${isToday ? '<span class="w-1.5 h-1.5 rounded-full bg-oxblood-900 inline-block" title="Today"></span>' : ''}
+            </span>
+            <span class="text-sm sm:text-base font-medium text-oxblood-900 flex-1 group-hover:translate-x-1 transition-transform">${row.morning}</span>
+            <span class="font-mono text-xs text-ink-500 shrink-0">${row.morningPage}</span>
+          </button>
+        `;
+      }).join('');
+
+      eList.innerHTML = WEEK_SCHEDULE.map(row => `
+        <button type="button" data-jump-evening="${row.eveningKey}" class="w-full py-3.5 px-2.5 -mx-2.5 rounded-xl flex items-center justify-between gap-3 text-left hover:bg-champagne-300/10 transition group">
+          <span class="text-sm sm:text-base text-parchment-100/95 group-hover:text-champagne-200 group-hover:translate-x-1 transition-all">${row.evening}</span>
+          <span class="font-mono text-xs text-champagne-300/65 shrink-0">${row.eveningPage}</span>
+        </button>
+      `).join('');
+
+      mList.querySelectorAll('[data-jump-morning]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const day = btn.dataset.jumpMorning;
+          if (day === 'sun') {
+            setEveningFilter('rest');
+            document.getElementById('evening-practice').scrollIntoView({ behavior: 'smooth' });
+          } else {
+            selectMorningDay(day);
+            document.getElementById('morning-studio').scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+
+      eList.querySelectorAll('[data-jump-evening]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setEveningFilter(btn.dataset.jumpEvening);
+          document.getElementById('evening-practice').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    /* ================================================================
+       RENDER CHAPTER II — MORNING STRENGTH STUDIO (MOBILE CARDS + DESKTOP TABLE)
+       ================================================================ */
+    let activeMorningDay = 'mon';
+
+    function selectMorningDay(dayKey) {
+      activeMorningDay = dayKey;
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        const isActive = btn.dataset.day === dayKey;
+        btn.classList.toggle('bg-oxblood-900', isActive);
+        btn.classList.toggle('text-parchment-50', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-ink-700', !isActive);
+        btn.classList.toggle('hover:bg-parchment-300/60', !isActive);
+      });
+      renderMorningSession(dayKey);
+    }
+
+    function renderMorningSession(dayKey) {
+      const container = document.getElementById('morning-session-container');
+      const data = MORNING_SESSIONS[dayKey];
+      if (!container || !data) return;
+
+      if (data.type === 'treadmill') {
+        container.innerHTML = `
+          <div class="space-y-7">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <p class="font-mono text-xs uppercase tracking-[0.24em] text-champagne-600 mb-1.5">${data.dayLabel}</p>
+                <h3 class="font-serif text-4xl sm:text-5xl text-oxblood-900">${data.title}</h3>
+                <p class="mt-2 text-sm sm:text-base text-ink-700">${data.subtitle}</p>
+              </div>
+              <button type="button" data-timer-sec="1500" data-timer-label="25 Min Easy Run" class="launch-timer-btn w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-3 sm:py-2.5 rounded-full bg-oxblood-900 text-champagne-200 font-mono text-xs uppercase tracking-[0.18em] hover:bg-oxblood-800 transition">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Start 25-Min Run Timer</span>
+              </button>
+            </div>
+
+            <div class="bg-oxblood-900 text-parchment-50 rounded-2xl p-6 sm:p-9 shadow-xl">
+              <div class="flex flex-wrap items-baseline justify-between gap-3 mb-6">
+                <div>
+                  <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-champagne-300/80 block mb-1">Starting Session</span>
+                  <div class="flex items-baseline gap-2.5">
+                    <span class="font-serif text-5xl sm:text-7xl leading-none">35</span>
+                    <span class="font-serif italic text-xl sm:text-3xl text-champagne-200">minutes total</span>
+                  </div>
+                </div>
+                <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-champagne-300">Level Treadmill</span>
+              </div>
+
+              <div class="treadmill-bar in-view flex gap-1.5 h-3.5 rounded-full overflow-hidden mb-3">
+                <div class="treadmill-seg bg-champagne-300 rounded-l-full" style="width: 14.3%"></div>
+                <div class="treadmill-seg bg-rose-300/60" style="width: 71.4%; transition-delay: 140ms;"></div>
+                <div class="treadmill-seg bg-champagne-300 rounded-r-full" style="width: 14.3%; transition-delay: 280ms;"></div>
+              </div>
+              <div class="flex justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-champagne-200/85">
+                <span>5 Walk</span>
+                <span>25 Easy Run</span>
+                <span>5 Walk</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="bg-parchment-100 border border-parchment-300 rounded-2xl p-5 sm:p-6">
+                <span class="font-serif text-2xl text-oxblood-900 block mb-2">01 · Walk into it</span>
+                <p class="text-sm text-ink-700 leading-relaxed">Start with five minutes of walking. Begin easily, then pick up the pace until your stride feels loose and even.</p>
+              </div>
+              <div class="bg-parchment-100 border border-parchment-300 rounded-2xl p-5 sm:p-6">
+                <span class="font-serif text-2xl text-oxblood-900 block mb-2">02 · Conversational pace</span>
+                <p class="text-sm text-ink-700 leading-relaxed">Jog for 25 minutes at a speed that lets you speak in full sentences. If you can manage only a few words, slow the belt or walk briefly. Use the same incline when comparing runs.</p>
+              </div>
+              <div class="bg-parchment-100 border border-parchment-300 rounded-2xl p-5 sm:p-6">
+                <span class="font-serif text-2xl text-oxblood-900 block mb-2">03 · Walk it out</span>
+                <p class="text-sm text-ink-700 leading-relaxed">Walk for five minutes, easing the speed down. Log the minutes you actually jogged and how your legs feel on Friday.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="bg-parchment-50 border border-parchment-300 rounded-2xl p-5 sm:p-6">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">When to change the run</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">You already jog comfortably for 30+ minutes. After two comfortable Wednesdays with steady Friday lifts, you may add five minutes to the run for 40 minutes total. Keep the pace easy.</p>
+              </div>
+              <div class="bg-parchment-200/90 border-l-2 border-oxblood-900 rounded-r-2xl p-5 sm:p-6">
+                <h4 class="font-semibold text-oxblood-900 mb-2">If Friday’s split squat slips</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">If your legs still feel heavy and you lose reps at the same weight and effort on two Fridays, shorten the next run by 10 minutes. Keep both five-minute walks.</p>
+              </div>
+            </div>
+          </div>
+        `;
+        attachTimerLaunchers();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const completedCount = data.exercises.filter(ex => appState.checkedExercises[`${dayKey}_${ex.no}`]).length;
+      const totalCount = data.exercises.length;
+      const pct = Math.round((completedCount / totalCount) * 100);
+      const esc = v => (v || '').replace(/"/g, '&quot;');
+
+      container.innerHTML = `
+        <div class="space-y-7">
+          <!-- Session Header -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.24em] text-champagne-600 mb-1.5">${data.dayLabel}</p>
+              <h3 class="font-serif text-4xl sm:text-6xl text-oxblood-900 leading-none">${data.title}</h3>
+              <p class="mt-2 text-sm sm:text-base text-ink-700">${data.subtitle}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2.5 bg-parchment-100 border border-parchment-300 px-3.5 py-2 rounded-full">
+                <div class="w-20 h-1.5 bg-parchment-300 rounded-full overflow-hidden">
+                  <div class="h-full bg-oxblood-900 transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+                <span id="session-progress-pill" class="font-mono text-xs text-oxblood-900 font-semibold">${completedCount}/${totalCount}</span>
+              </div>
+              <button type="button" id="reset-day-checks-btn" class="px-3.5 py-2 rounded-full border border-oxblood-900/20 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-700 hover:bg-oxblood-900 hover:text-parchment-50 transition">
+                Clear Checks
+              </button>
+            </div>
+          </div>
+
+          <!-- Warm-up & Cooldown -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            <div class="bg-parchment-100 border border-parchment-300 rounded-2xl p-5">
+              <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-oxblood-900 font-semibold block mb-1.5">Warm-Up</span>
+              <p class="text-sm text-ink-700 leading-relaxed">${data.warmup}</p>
+            </div>
+            <div class="bg-parchment-100 border border-parchment-300 rounded-2xl p-5">
+              <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-oxblood-900 font-semibold block mb-1.5">Cooldown</span>
+              <p class="text-sm text-ink-700 leading-relaxed">${data.cooldown}</p>
+            </div>
+          </div>
+
+          <!-- MOBILE PERFECT STACKED CARDS (< md) -->
+          <div class="md:hidden space-y-3">
+            ${data.exercises.map(ex => {
+              const id = `${dayKey}_${ex.no}`;
+              const isChecked = !!appState.checkedExercises[id];
+              const loadVal = esc(appState.exerciseLoads[id]);
+              return `
+                <div class="bg-parchment-50 border border-parchment-400/70 rounded-2xl p-4 shadow-sm transition ${isChecked ? 'opacity-65 bg-parchment-100' : ''}">
+                  <div class="flex items-start gap-3">
+                    <input type="checkbox" class="titan-check ex-check mt-1" data-ex-id="${id}" ${isChecked ? 'checked' : ''} aria-label="Mark ${ex.name} done" />
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <span class="font-semibold text-oxblood-900 text-base leading-snug ${isChecked ? 'line-through' : ''}">${ex.name}</span>
+                        <span class="font-serif italic text-base text-champagne-600 shrink-0">${ex.no}</span>
+                      </div>
+                      <p class="text-xs text-ink-500 mt-1 leading-relaxed">${ex.cue}</p>
+
+                      <div class="mt-3 pt-3 border-t border-parchment-300/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="font-serif text-lg font-medium text-oxblood-900">${ex.sets}</span>
+                          <span class="text-parchment-400">·</span>
+                          <span class="font-mono text-[11px] text-ink-500">RIR ${ex.effort}</span>
+                        </div>
+                        <button type="button" data-timer-sec="${ex.restSec}" data-timer-label="${ex.name} · Rest" class="launch-timer-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-champagne-400/70 bg-parchment-100 text-[11px] font-mono text-oxblood-900 active:scale-95 transition">
+                          <i data-lucide="timer" class="w-3 h-3"></i>
+                          <span>${ex.rest}</span>
+                        </button>
+                      </div>
+
+                      <div class="mt-2.5">
+                        <input type="text" class="log-input ex-load-input bg-parchment-100/80 border-parchment-300/70 font-mono text-xs" data-ex-id="${id}" value="${loadVal}" placeholder="Log weight × reps (e.g. 20kg × 8/8/7)" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- DESKTOP EDITORIAL TABLE (md+) -->
+          <div class="hidden md:block bg-parchment-50 border border-parchment-400/70 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-oxblood-900 text-champagne-200 font-mono text-[11px] uppercase tracking-[0.2em]">
+                    <th class="py-3.5 px-4 w-12 text-center">Done</th>
+                    <th class="py-3.5 px-3 w-12">No.</th>
+                    <th class="py-3.5 px-4">Exercise / Cue</th>
+                    <th class="py-3.5 px-3 text-center">Sets × Reps</th>
+                    <th class="py-3.5 px-3 text-center">Rest</th>
+                    <th class="py-3.5 px-3 text-center">Effort</th>
+                    <th class="py-3.5 px-4 w-44">Quick Log</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-parchment-300/80">
+                  ${data.exercises.map((ex, idx) => {
+                    const id = `${dayKey}_${ex.no}`;
+                    const isChecked = !!appState.checkedExercises[id];
+                    const loadVal = esc(appState.exerciseLoads[id]);
+                    return `
+                      <tr class="${idx % 2 === 1 ? 'bg-parchment-100/70' : 'bg-parchment-50'} hover:bg-parchment-200/55 transition ${isChecked ? 'opacity-65' : ''}">
+                        <td class="py-3.5 px-4 text-center">
+                          <input type="checkbox" class="titan-check ex-check" data-ex-id="${id}" ${isChecked ? 'checked' : ''} aria-label="Mark ${ex.name} done" />
+                        </td>
+                        <td class="py-3.5 px-3 font-serif italic text-lg text-champagne-600">${ex.no}</td>
+                        <td class="py-3.5 px-4">
+                          <div class="font-semibold text-oxblood-900 text-sm lg:text-base ${isChecked ? 'line-through' : ''}">${ex.name}</div>
+                          <div class="text-xs text-ink-500 mt-0.5">${ex.cue}</div>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-serif text-xl text-oxblood-900 whitespace-nowrap">${ex.sets}</td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                          <button type="button" data-timer-sec="${ex.restSec}" data-timer-label="${ex.name} · Rest" class="launch-timer-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-champagne-400/60 bg-parchment-50 text-xs font-mono text-oxblood-900 hover:bg-oxblood-900 hover:text-champagne-200 transition">
+                            <i data-lucide="timer" class="w-3 h-3"></i>
+                            <span>${ex.rest}</span>
+                          </button>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-mono text-xs text-ink-700 whitespace-nowrap">${ex.effort}</td>
+                        <td class="py-2.5 px-3">
+                          <input type="text" class="log-input ex-load-input font-mono text-xs" data-ex-id="${id}" value="${loadVal}" placeholder="kg × reps" />
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="text-xs text-ink-500 font-mono leading-relaxed">${data.footnote}</p>
+
+          <!-- Editorial Coaching Note -->
+          <div class="border-t border-oxblood-900/20 pt-6 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-baseline">
+            <div class="md:col-span-4 font-serif italic text-2xl sm:text-3xl text-oxblood-900 leading-snug">
+              ${data.noteTitle}
+            </div>
+            <div class="md:col-span-8 text-sm sm:text-base text-ink-700 leading-relaxed">
+              ${data.noteBody}
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.ex-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          appState.checkedExercises[cb.dataset.exId] = cb.checked;
+          saveState();
+          renderMorningSession(dayKey);
+        });
+      });
+
+      container.querySelectorAll('.ex-load-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          appState.exerciseLoads[inp.dataset.exId] = inp.value;
+          saveState();
+        });
+      });
+
+      const clearBtn = document.getElementById('reset-day-checks-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          data.exercises.forEach(ex => { delete appState.checkedExercises[`${dayKey}_${ex.no}`]; });
+          saveState();
+          renderMorningSession(dayKey);
+          showToast(`Cleared ${data.title} checkmarks`);
+        });
+      }
+
+      attachTimerLaunchers();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ================================================================
+       RENDER CHAPTER III — EVENING SESSIONS
+       ================================================================ */
+    let activeEveningFilter = 'all';
+
+    function setEveningFilter(key) {
+      activeEveningFilter = key;
+      document.querySelectorAll('.ev-filter-btn').forEach(btn => {
+        const active = btn.dataset.ev === key;
+        btn.classList.toggle('bg-champagne-300', active);
+        btn.classList.toggle('text-oxblood-950', active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-champagne-300/30', !active);
+        btn.classList.toggle('text-champagne-200', !active);
+      });
+      renderEveningCards();
+    }
+
+    function renderEveningCards() {
+      const grid = document.getElementById('evening-cards-grid');
+      if (!grid) return;
+      const items = activeEveningFilter === 'all'
+        ? EVENING_SESSIONS
+        : EVENING_SESSIONS.filter(s => s.key === activeEveningFilter);
+
+      grid.innerHTML = items.map(s => `
+        <div class="bg-oxblood-800/75 border border-champagne-300/20 rounded-2xl p-5 sm:p-7 flex flex-col justify-between luxury-card">
+          <div>
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-champagne-300/20 mb-5">
+              <div class="min-w-0">
+                <span class="font-serif italic text-xl sm:text-2xl text-champagne-200 mr-1.5">${s.day}</span>
+                <span class="text-champagne-300/40">|</span>
+                <span class="font-serif text-xl sm:text-2xl text-parchment-50 ml-1.5">${s.title}</span>
+              </div>
+              ${s.timerSec ? `
+                <button type="button" data-timer-sec="${s.timerSec}" data-timer-label="${s.timerLabel}" class="launch-timer-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-champagne-300/15 border border-champagne-300/35 font-mono text-[11px] text-champagne-200 hover:bg-champagne-300 hover:text-oxblood-950 transition">
+                  <i data-lucide="play" class="w-3 h-3"></i>
+                  <span>${s.timerSec}s</span>
+                </button>
+              ` : ''}
+            </div>
+            <div class="space-y-4">
+              ${s.rows.map(([label, desc]) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-3 text-sm">
+                  <div class="sm:col-span-3 font-mono text-[11px] uppercase tracking-[0.16em] text-champagne-300 pt-0.5">${label}</div>
+                  <div class="sm:col-span-9 text-parchment-200/85 leading-relaxed">${desc}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      attachTimerLaunchers();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ================================================================
+       RENDER CHAPTER IV — GUIDES, PROTEIN CALCULATOR & VOLUME CHART
+       ================================================================ */
+    let volumeChartInstance = null;
+
+    function selectGuideTab(tabKey) {
+      document.querySelectorAll('.guide-tab').forEach(btn => {
+        const active = btn.dataset.guide === tabKey;
+        btn.classList.toggle('bg-oxblood-900', active);
+        btn.classList.toggle('text-parchment-50', active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-oxblood-900/20', !active);
+        btn.classList.toggle('text-oxblood-900', !active);
+        btn.classList.toggle('hover:bg-oxblood-900/5', !active);
+      });
+
+      const panel = document.getElementById('guide-panel-content');
+      if (!panel) return;
+
+      if (volumeChartInstance) {
+        volumeChartInstance.destroy();
+        volumeChartInstance = null;
+      }
+
+      if (tabKey === 'limits') {
+        panel.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h3 class="font-serif text-3xl sm:text-4xl text-oxblood-900">When weights run out</h3>
+              <p class="text-sm text-ink-500 mt-1">Keep the lift comparable as you move to a heavier load or a new variation.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Presses &amp; rows</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">Bridge a big dumbbell jump one set at a time. For example, after two strict 30 kg row sessions at 8/8/8, try 32.5 kg on set one if available. Keep it only if you can reach six clean reps at the prescribed effort.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Squats &amp; lunges</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">Friday’s heavier Bulgarian split squat is your main squat benchmark. Keep the same stance on Tuesday. If holding a goblet limits your legs, use two dumbbells at your sides for the same 2 × 10–15.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Hinges &amp; hip thrusts</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">At the dumbbell ceiling, switch the bilateral Romanian deadlift to the short straight bar only if the plates fit, its rating covers the load and the setup is secure. Otherwise use a kickstand hinge for 3 × 6–10 per side. For hip thrusts, try single-leg for 3 × 8–15 per side.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Cable stack</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">If one plate is too big a jump, add strict reps at the current setting. Once your heaviest pulldown permits 15–20 easy reps, keep it for higher-rep work and use your row for heavier pulling. Record the two lifts separately.</p>
+              </div>
+            </div>
+            <div class="p-5 rounded-xl bg-parchment-200 border-l-2 border-oxblood-900 text-sm text-ink-700">
+              <strong class="text-oxblood-900">When you change a variation:</strong> Give the new version its own entry and establish a fresh baseline. If the heaviest safe load becomes easy, continued maximal-strength progress on that exercise will eventually require heavier equipment.
+            </div>
+          </div>
+        `;
+      } else if (tabKey === 'cables') {
+        const setups = [
+          ['Lat pulldown', 'HIGH / D-HANDLE', 'Half-kneel facing the stack. Pull your elbow toward your ribs. Both nylon grips can work together if they hang evenly. If the pulley sits too low, use a high-to-low row and log it separately.'],
+          ['Lateral raise', 'LOW / D-HANDLE', 'Stand side-on with your working shoulder away from the stack. Run the cable in front of your thighs and raise slightly forward. Switch to a dumbbell if the cable path is blocked.'],
+          ['Triceps work', 'HIGH OR LOW', 'For pressdowns use a high pulley and short bar or D-handle. For overhead extensions, face away from a low D-handle with a clear path behind you. A two-handed overhead dumbbell extension also works.'],
+          ['Hamstring curl', 'LOW / ANKLE CUFF', 'Face the stack, steady yourself and bend the knee with your thigh still. If the cable catches your heel, use bridge hamstring walkouts for 2 × 6–10, with slow steps and level hips.'],
+          ['Pallof press', 'CHEST HEIGHT / D-HANDLE', 'Stand side-on, hold the handle in both hands and press straight out. Pause two seconds. A centrally held short bar also works. A floor alternative is 2 × 20–40 s of side plank per side.'],
+          ['Kneeling crunch', 'HIGH / NYLON DUAL HANDLE', 'Place one padded grip near each shoulder and curl ribs toward pelvis. If the grips are too short, do a weighted floor crunch for Saturday’s 4 × 8–12.']
+        ];
+        panel.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h3 class="font-serif text-3xl sm:text-4xl text-oxblood-900">Your cable station</h3>
+              <p class="text-sm text-ink-500 mt-1">One adjustable pulley with a D-handle, short bar, ankle cuff and nylon dual handle.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              ${setups.map(([title, badge, desc]) => `
+                <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h4 class="font-serif text-2xl text-oxblood-900">${title}</h4>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.15em] px-2.5 py-1 rounded-full bg-oxblood-900/10 text-oxblood-900">${badge}</span>
+                  </div>
+                  <p class="text-sm text-ink-700 leading-relaxed">${desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (tabKey === 'spec') {
+        panel.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h3 class="font-serif text-3xl sm:text-4xl text-oxblood-900">Forearms &amp; abs</h3>
+              <p class="text-sm text-ink-500 mt-1">Three forearm blocks and two ab sessions each week.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Forearms A / Wrist strength</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">Support the forearm with the hand just beyond the bench. Keep your grip closed. Use the same comfortable range on palm-up curls and palm-down extensions. Record load and reps per side.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Forearms B / Pronation</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">Rest the forearm at about 90° of elbow bend. Hold a very light dumbbell off-centre so turning from slightly palm-up toward thumb-up lifts its heavier end. Mark the grip position. A longer lever feels heavier.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Forearms C / Grip &amp; elbow holds</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">After both farmer holds reach 40 s with time in reserve, add load. For elbow holds, first reach two 25 s holds per side on two sessions. If Monday curls keep losing reps, remove Saturday elbow holds first.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Abs A &amp; B / Load and leverage</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">Add a cable plate after 4 × 12 clean crunches on two Saturdays. After 2 × 12 paused reverse crunches, open the knee angle slightly. At 2 × 30 s of long-lever plank, move your elbows a little farther forward.</p>
+              </div>
+            </div>
+            <div class="p-5 rounded-xl bg-parchment-200 border-l-2 border-oxblood-900 text-sm text-ink-700">
+              <strong class="text-oxblood-900">Arm-wrestling practice:</strong> If you add a hard coached table session, let it replace Saturday’s direct forearm work. Stop for sharp or worsening joint pain. For optional knuckle-rise work, replace elbow holds with 2 × 12–15 light thumb-up wrist tilts per side.
+            </div>
+          </div>
+        `;
+      } else if (tabKey === 'food') {
+        const bw = Number(appState.bodyWeightKg) || 62.5;
+        const pMin = Math.round(bw * 1.6);
+        const pMax = Math.round(bw * 1.9);
+        panel.innerHTML = `
+          <div class="space-y-6">
+            <div class="bg-oxblood-900 text-parchment-50 rounded-2xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <div class="md:col-span-6">
+                <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-champagne-300 block mb-1">Daily Protein Target (1.6–1.9 g/kg)</span>
+                <span id="protein-range-out" class="font-serif text-5xl sm:text-6xl text-parchment-50">${pMin}–${pMax} g</span>
+                <p class="text-xs text-champagne-200/80 mt-1.5">PDF baseline at 60–65 kg: 105–120 g spread across meals.</p>
+              </div>
+              <div class="md:col-span-6 bg-oxblood-950/60 border border-champagne-300/20 rounded-xl p-4">
+                <div class="flex items-center justify-between text-xs font-mono text-champagne-200 mb-2">
+                  <label for="bw-slider">Your Current Weight</label>
+                  <span id="bw-val-label" class="text-champagne-300 font-semibold">${bw.toFixed(1)} kg</span>
+                </div>
+                <input id="bw-slider" type="range" min="50" max="85" step="0.5" value="${bw}" class="w-full accent-champagne-300 cursor-pointer" />
+                <div class="flex justify-between font-mono text-[10px] text-champagne-300/60 mt-1">
+                  <span>50 kg</span><span>62.5 kg</span><span>85 kg</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Make PG meals work</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">At breakfast, pair eggs with milk or curd. At lunch, add paneer, soy or chicken to dal and rice. Include another substantial protein serving at dinner.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Two-week trend</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">Weigh yourself on 3–4 mornings each week after using the bathroom and average the readings. If weight stays flat, you want to gain and lifts stall for 2–3 weeks, add ~150–250 kcal/day.</p>
+              </div>
+              <div class="p-5 rounded-xl bg-parchment-100 border border-parchment-300">
+                <h4 class="font-serif text-2xl text-oxblood-900 mb-2">Recover &amp; measure</h4>
+                <p class="text-sm text-ink-700 leading-relaxed">Protect 8–9 hours of sleep. Include calcium-rich foods (curd, milk, fortified soy milk) and vitamin D. Measure upper arm, forearm, thigh, calf and waist every 4 weeks before training.</p>
+              </div>
+            </div>
+          </div>
+        `;
+        const slider = document.getElementById('bw-slider');
+        if (slider) {
+          slider.addEventListener('input', () => {
+            const val = parseFloat(slider.value) || 62.5;
+            appState.bodyWeightKg = val;
+            saveState();
+            const lbl = document.getElementById('bw-val-label');
+            const out = document.getElementById('protein-range-out');
+            if (lbl) lbl.textContent = `${val.toFixed(1)} kg`;
+            if (out) out.textContent = `${Math.round(val * 1.6)}–${Math.round(val * 1.9)} g`;
+          });
+        }
+      } else if (tabKey === 'volume') {
+        panel.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <h3 class="font-serif text-3xl sm:text-4xl text-oxblood-900">Where your sets go</h3>
+              <p class="text-sm text-ink-500 mt-1">Weekly working sets across a full training week (3 hammer-curl sets count toward both curls and forearms).</p>
+            </div>
+            <div class="relative h-80 sm:h-96 w-full">
+              <canvas id="volume-chart-canvas"></canvas>
+            </div>
+          </div>
+        `;
+        const ctx = document.getElementById('volume-chart-canvas');
+        if (ctx && typeof Chart !== 'undefined') {
+          volumeChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Forearms / Holds', 'Back (Rows+Pulldowns)', 'Dynamic Abs', 'Chest', 'Quads', 'Hamstrings', 'Curls', 'Calves', 'Side Delts', 'Triceps', 'Bracing Abs', 'Hip Thrust', 'Overhead Press', 'Rear Delts', 'Shrugs'],
+              datasets: [{
+                label: 'Weekly Sets',
+                data: [16, 12, 11, 10, 10, 9, 8, 8, 6, 6, 4, 3, 2, 2, 2],
+                backgroundColor: [
+                  '#35121D', '#4A1B29', '#35121D', '#582032', '#582032',
+                  '#6E2A40', '#8F6B3E', '#8F6B3E', '#B58D59', '#B58D59',
+                  '#CCA876', '#CCA876', '#DFC59C', '#DFC59C', '#DFC59C'
+                ],
+                borderRadius: 6
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { backgroundColor: '#1D070E', titleColor: '#EFE0C6', bodyColor: '#FAF6EE', padding: 10 }
+              },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  grid: { color: 'rgba(53, 18, 29, 0.08)' },
+                  ticks: { color: '#5E4A4F', font: { family: 'JetBrains Mono', size: 11 } }
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { color: '#221016', font: { family: 'Inter', size: 11 } }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    /* ================================================================
+       RENDER CHAPTER V — INTERACTIVE LOGS (STICKY FIRST COL FOR MOBILE)
+       ================================================================ */
+    let activeLogTab = 'habits';
+
+    function selectLogTab(key) {
+      activeLogTab = key;
+      document.querySelectorAll('.log-tab').forEach(btn => {
+        const active = btn.dataset.log === key;
+        btn.classList.toggle('bg-oxblood-900', active);
+        btn.classList.toggle('text-parchment-50', active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-oxblood-900/20', !active);
+        btn.classList.toggle('text-oxblood-900', !active);
+      });
+      renderLogPanel();
+    }
+
+    function renderLogPanel() {
+      const panel = document.getElementById('log-panel-content');
+      if (!panel) return;
+
+      if (activeLogTab === 'habits') {
+        const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+        const totalBoxes = HABITS.length * 7;
+        let checkedBoxes = 0;
+        HABITS.forEach((_, r) => days.forEach(d => {
+          if (appState.habits[`${r}_${d}`]) checkedBoxes++;
+        }));
+        const pct = Math.round((checkedBoxes / totalBoxes) * 100);
+
+        panel.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <label for="habit-week-start" class="font-mono text-xs uppercase tracking-[0.18em] text-ink-500">Week Starting</label>
+                <input id="habit-week-start" type="date" value="${appState.habitWeekStart || ''}" class="px-3 py-1.5 rounded-lg border border-parchment-400 bg-parchment-50 font-mono text-xs text-oxblood-900 focus:outline-none focus:border-oxblood-900" />
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="flex-1 sm:w-40 h-2 bg-parchment-300 rounded-full overflow-hidden">
+                  <div class="h-full bg-oxblood-900 transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+                <span class="font-mono text-xs text-oxblood-900 font-semibold whitespace-nowrap">${pct}% (${checkedBoxes}/${totalBoxes})</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-parchment-300 bg-parchment-50">
+              <table class="w-full text-left border-collapse min-w-[600px]">
+                <thead>
+                  <tr class="bg-oxblood-900 text-champagne-200 font-mono text-[11px] uppercase tracking-[0.16em]">
+                    <th class="py-3 px-4 sticky left-0 bg-oxblood-900 z-10 min-w-[200px]">Commitment</th>
+                    ${days.map(d => `<th class="py-3 px-2 text-center w-12">${d}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-parchment-300/70">
+                  ${HABITS.map((h, r) => {
+                    const rowBg = r % 2 === 1 ? 'bg-parchment-100' : 'bg-parchment-50';
+                    return `
+                      <tr class="${rowBg}">
+                        <td class="py-2.5 px-4 text-xs sm:text-sm text-ink-900 sticky left-0 ${rowBg} z-10 border-r border-parchment-300/60">${h}</td>
+                        ${days.map(d => {
+                          const k = `${r}_${d}`;
+                          return `
+                            <td class="py-2.5 px-2 text-center">
+                              <input type="checkbox" class="titan-check habit-cb" data-hk="${k}" ${appState.habits[k] ? 'checked' : ''} aria-label="${h} on ${d}" />
+                            </td>
+                          `;
+                        }).join('')}
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="p-4 rounded-xl bg-parchment-200/80 border-l-2 border-champagne-600 text-sm text-ink-700">
+              <strong class="text-oxblood-900">Sunday review:</strong> Check whether grooming is due. Choose next week’s study topic, language lesson and Gita passage. If you missed a day, resume at the next scheduled session.
+            </div>
+          </div>
+        `;
+
+        const dateIn = document.getElementById('habit-week-start');
+        if (dateIn) {
+          dateIn.addEventListener('change', () => {
+            appState.habitWeekStart = dateIn.value;
+            saveState();
+          });
+        }
+        panel.querySelectorAll('.habit-cb').forEach(cb => {
+          cb.addEventListener('change', () => {
+            appState.habits[cb.dataset.hk] = cb.checked;
+            saveState();
+            renderLogPanel();
+          });
+        });
+      } else if (activeLogTab === 'benchmarks') {
+        const wks = ['wk1', 'wk4', 'wk8', 'wk12'];
+        panel.innerHTML = `
+          <div class="space-y-5">
+            <p class="text-sm text-ink-700">Your four main lifts are in <strong>bold</strong>. Record the first work set at the same load, range and effort (kg per hand × reps or hold time in seconds).</p>
+            <div class="overflow-x-auto rounded-xl border border-parchment-300 bg-parchment-50">
+              <table class="w-full text-left border-collapse min-w-[580px]">
+                <thead>
+                  <tr class="bg-oxblood-900 text-champagne-200 font-mono text-[11px] uppercase tracking-[0.16em]">
+                    <th class="py-3.5 px-4 sticky left-0 bg-oxblood-900 z-10 min-w-[190px]">Exercise</th>
+                    <th class="py-3.5 px-3 text-center">WK 1</th>
+                    <th class="py-3.5 px-3 text-center">WK 4</th>
+                    <th class="py-3.5 px-3 text-center">WK 8</th>
+                    <th class="py-3.5 px-3 text-center">WK 12</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-parchment-300/70">
+                  ${BENCHMARKS.map((b, idx) => {
+                    const rowBg = idx % 2 === 1 ? 'bg-parchment-100' : 'bg-parchment-50';
+                    return `
+                      <tr class="${rowBg}">
+                        <td class="py-2.5 px-4 text-xs sm:text-sm text-oxblood-900 sticky left-0 ${rowBg} z-10 border-r border-parchment-300/60">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="${b.main ? 'font-bold' : 'font-normal'}">${b.name}</span>
+                            <span class="font-mono text-[10px] text-ink-500">${b.day}</span>
+                          </div>
+                        </td>
+                        ${wks.map(w => {
+                          const k = `${b.id}_${w}`;
+                          const val = (appState.benchmarks[k] || '').replace(/"/g, '&quot;');
+                          return `<td class="py-1.5 px-2"><input type="text" class="log-input bench-input text-center font-mono" data-bk="${k}" value="${val}" placeholder="—" /></td>`;
+                        }).join('')}
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        panel.querySelectorAll('.bench-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            appState.benchmarks[inp.dataset.bk] = inp.value;
+            saveState();
+          });
+        });
+      } else if (activeLogTab === 'runlog') {
+        const weeks = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+        panel.innerHTML = `
+          <div class="space-y-5">
+            <p class="text-sm text-ink-700">Pair each Wednesday with its Friday split-squat result. Example: <em>35 total, 25 jog, “yes” talk test, “14 kg × 7, legs fresh.”</em></p>
+            <div class="overflow-x-auto rounded-xl border border-parchment-300 bg-parchment-50">
+              <table class="w-full text-left border-collapse min-w-[620px]">
+                <thead>
+                  <tr class="bg-oxblood-900 text-champagne-200 font-mono text-[11px] uppercase tracking-[0.16em]">
+                    <th class="py-3.5 px-4 w-16">WK</th>
+                    <th class="py-3.5 px-3 w-24">Total Min</th>
+                    <th class="py-3.5 px-3 w-24">Jog Min</th>
+                    <th class="py-3.5 px-3 w-28">Talk Test</th>
+                    <th class="py-3.5 px-4">Fri Split Squat / Legs</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-parchment-300/70">
+                  ${weeks.map((wk, idx) => {
+                    const row = appState.runLog[wk] || {};
+                    const esc = v => (v || '').replace(/"/g, '&quot;');
+                    return `
+                      <tr class="${idx % 2 === 1 ? 'bg-parchment-100/70' : 'bg-parchment-50'}">
+                        <td class="py-2 px-4 font-mono text-xs text-champagne-600">${wk}</td>
+                        <td class="py-1.5 px-2"><input type="text" class="log-input run-input font-mono" data-wk="${wk}" data-f="total" value="${esc(row.total)}" placeholder="35" /></td>
+                        <td class="py-1.5 px-2"><input type="text" class="log-input run-input font-mono" data-wk="${wk}" data-f="jog" value="${esc(row.jog)}" placeholder="25" /></td>
+                        <td class="py-1.5 px-2"><input type="text" class="log-input run-input" data-wk="${wk}" data-f="talk" value="${esc(row.talk)}" placeholder="yes" /></td>
+                        <td class="py-1.5 px-2"><input type="text" class="log-input run-input" data-wk="${wk}" data-f="legs" value="${esc(row.legs)}" placeholder="e.g. 14 kg × 7, legs fresh" /></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        panel.querySelectorAll('.run-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const wk = inp.dataset.wk;
+            const f = inp.dataset.f;
+            if (!appState.runLog[wk]) appState.runLog[wk] = {};
+            appState.runLog[wk][f] = inp.value;
+            saveState();
+          });
+        });
+      }
+    }
+
+    /* ================================================================
+       RENDER CHAPTER VI — RESEARCH REFERENCES WITH LIVE SEARCH
+       ================================================================ */
+    let activeRefCat = 'all';
+    let activeRefQuery = '';
+
+    function renderReferences() {
+      const list = document.getElementById('references-list');
+      if (!list) return;
+      const q = activeRefQuery.trim().toLowerCase();
+      const items = REFERENCES.filter(r => {
+        const catOk = activeRefCat === 'all' || r.cat === activeRefCat;
+        const qOk = !q || r.title.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.tag.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      if (!items.length) {
+        list.innerHTML = `<p class="py-8 text-center text-sm text-ink-500 font-mono">No references match “${activeRefQuery.replace(/</g, '&lt;')}”.</p>`;
+        return;
+      }
+
+      list.innerHTML = items.map(r => `
+        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="group py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-parchment-200/55 px-3 -mx-3 rounded-xl transition">
+          <div class="flex items-start gap-3.5">
+            <span class="font-mono text-xs text-champagne-600 pt-1 shrink-0">${r.no}</span>
+            <div>
+              <div class="font-semibold text-oxblood-900 text-sm sm:text-base group-hover:underline">${r.title}</div>
+              <p class="text-xs sm:text-sm text-ink-700 mt-0.5 leading-relaxed">${r.desc}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">${r.tag}</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-champagne-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+          </div>
+        </a>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ================================================================
+       FLOATING INTERACTIVE TIMER WITH WEB AUDIO BRONZE CHIME
+       ================================================================ */
+    let timerTotal = 90;
+    let timerRemaining = 90;
+    let timerInterval = null;
+    let timerSoundOn = true;
+
+    function playBronzeChime() {
+      if (!timerSoundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [528, 792].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const disp = document.getElementById('timer-display');
+      const prog = document.getElementById('timer-progress');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (disp) disp.textContent = formatTime(timerRemaining);
+      if (prog) prog.style.width = `${timerTotal > 0 ? (timerRemaining / timerTotal) * 100 : 0}%`;
+      if (btn) btn.textContent = timerInterval ? 'Pause' : (timerRemaining === 0 ? 'Done' : 'Start');
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerUI();
+    }
+
+    function startTimer() {
+      if (timerRemaining <= 0) timerRemaining = timerTotal;
+      stopTimer();
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        if (timerRemaining <= 0) {
+          timerRemaining = 0;
+          stopTimer();
+          playBronzeChime();
+          showToast('Timer complete — ready for your next set');
+        }
+        updateTimerUI();
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function openTimerWith(sec, label, autoStart = true) {
+      const box = document.getElementById('floating-timer');
+      const lbl = document.getElementById('timer-label');
+      if (box) box.classList.remove('hidden-timer');
+      if (lbl && label) lbl.textContent = label;
+      if (sec) {
+        timerTotal = sec;
+        timerRemaining = sec;
+      }
+      stopTimer();
+      if (autoStart) startTimer();
+      else updateTimerUI();
+    }
+
+    function attachTimerLaunchers() {
+      document.querySelectorAll('.launch-timer-btn').forEach(btn => {
+        btn.onclick = () => {
+          const sec = parseInt(btn.dataset.timerSec || '90', 10);
+          const label = btn.dataset.timerLabel || 'Rest Timer';
+          openTimerWith(sec, label, true);
+        };
+      });
+    }
+
+    /* ================================================================
+       60FPS RAF-THROTTLED SCROLL ENGINE
+       ================================================================ */
+    function initScrollEngine() {
+      // 1. IntersectionObserver for reveals & drawing rules
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -28px 0px' });
+
+      document.querySelectorAll('.reveal, .draw-rule').forEach(el => io.observe(el));
+
+      // 2. Animated Counters
+      const counterIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const target = parseInt(el.dataset.target || '0', 10);
+          const duration = 950;
+          const start = performance.now();
+          function tick(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased);
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+          counterIO.unobserve(el);
+        });
+      }, { threshold: 0.35 });
+
+      document.querySelectorAll('.counter').forEach(c => counterIO.observe(c));
+
+      // 3. RAF-throttled scroll handler
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const nav = document.getElementById('main-nav');
+      const hero = document.getElementById('hero');
+      const evening = document.getElementById('evening-practice');
+      const timeline = document.getElementById('timeline-section');
+      const timelineFill = document.getElementById('timeline-fill');
+      const marquee = document.getElementById('kinetic-marquee-1');
+      const numerals = document.querySelectorAll('.parallax-numeral');
+      const navLinks = document.querySelectorAll('.nav-link');
+      const railDots = document.querySelectorAll('.chapter-dot');
+      const sections = ['hero', 'week-index', 'morning-studio', 'evening-practice', 'progression-guides', 'commitments-logs', 'research-notes']
+        .map(id => document.getElementById(id)).filter(Boolean);
+
+      let ticking = false;
+
+      function updateOnScroll() {
+        ticking = false;
+        const scrollY = window.scrollY;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (progressBar && maxScroll > 0) {
+          progressBar.style.width = `${Math.min(100, (scrollY / maxScroll) * 100)}%`;
+        }
+
+        // Adaptive nav dark/light
+        if (nav && hero && evening) {
+          const heroBottom = hero.offsetTop + hero.offsetHeight - 68;
+          const evTop = evening.offsetTop - 68;
+          const evBottom = evening.offsetTop + evening.offsetHeight - 68;
+          const overDark = scrollY < heroBottom || (scrollY >= evTop && scrollY < evBottom);
+          nav.classList.toggle('nav-dark', overDark);
+          nav.classList.toggle('nav-light', !overDark);
+        }
+
+        // Kinetic horizontal scroll marquee
+        if (marquee) {
+          const shift = -(scrollY * 0.18) % 600;
+          marquee.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+        }
+
+        // Parallax numerals
+        numerals.forEach(num => {
+          const rect = num.parentElement.getBoundingClientRect();
+          if (rect.bottom < -120 || rect.top > window.innerHeight + 120) return;
+          const speed = parseFloat(num.dataset.speed || '0.1');
+          num.style.transform = `translate3d(0, ${(-rect.top * speed).toFixed(1)}px, 0)`;
+        });
+
+        // Scroll-scrubbed 12-week vertical timeline fill
+        if (timeline && timelineFill) {
+          const rect = timeline.getBoundingClientRect();
+          const vh = window.innerHeight;
+          const progress = Math.min(1, Math.max(0, (vh * 0.65 - rect.top) / rect.height));
+          timelineFill.style.height = `${(progress * 100).toFixed(1)}%`;
+        }
+
+        // Active Nav Link & Chapter Rail Dot
+        let currentId = 'hero';
+        sections.forEach(sec => {
+          if (scrollY >= sec.offsetTop - 180) currentId = sec.id;
+        });
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+        });
+        railDots.forEach(dot => {
+          dot.classList.toggle('active', dot.dataset.rail === currentId);
+        });
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateOnScroll);
+        }
+      }, { passive: true });
+      updateOnScroll();
+    }
+
+    /* ================================================================
+       BOOTSTRAP & EVENT BINDINGS
+       ================================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Snappy Curtain Intro (click/tap skips immediately)
+      const curtain = document.getElementById('intro-curtain');
+      function dismissCurtain() {
+        if (curtain) curtain.classList.add('curtain-up');
+        document.body.classList.add('intro-done');
+      }
+      const curtainTimer = setTimeout(dismissCurtain, 1020);
+      if (curtain) {
+        curtain.addEventListener('click', () => {
+          clearTimeout(curtainTimer);
+          dismissCurtain();
+        });
+      }
+
+      // Mobile menu
+      const mobBtn = document.getElementById('mobile-menu-btn');
+      const mobMenu = document.getElementById('mobile-menu');
+      if (mobBtn && mobMenu) {
+        mobBtn.addEventListener('click', () => mobMenu.classList.toggle('hidden'));
+        mobMenu.querySelectorAll('.mobile-nav-link').forEach(a => {
+          a.addEventListener('click', () => mobMenu.classList.add('hidden'));
+        });
+      }
+
+      // Active week selector
+      const weekSel = document.getElementById('active-week-select');
+      if (weekSel) {
+        weekSel.addEventListener('change', () => {
+          applyActiveWeek(weekSel.value);
+          showToast(`Active training week set to Week ${String(appState.activeWeek).padStart(2, '0')}`);
+        });
+      }
+
+      // Today banner & initial section renders
+      const todayKey = initTodayBanner();
+      renderWeekIndex(todayKey);
+      selectMorningDay(todayKey === 'sun' ? 'mon' : todayKey);
+      setEveningFilter('all');
+      selectGuideTab('limits');
+      selectLogTab('habits');
+      renderReferences();
+      applyActiveWeek(appState.activeWeek);
+
+      // Day tabs
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        btn.addEventListener('click', () => selectMorningDay(btn.dataset.day));
+      });
+
+      // Evening filters
+      document.querySelectorAll('.ev-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => setEveningFilter(btn.dataset.ev));
+      });
+
+      // Guide tabs
+      document.querySelectorAll('.guide-tab').forEach(btn => {
+        btn.addEventListener('click', () => selectGuideTab(btn.dataset.guide));
+      });
+
+      // Log tabs
+      document.querySelectorAll('.log-tab').forEach(btn => {
+        btn.addEventListener('click', () => selectLogTab(btn.dataset.log));
+      });
+
+      // Export / Copy Backup JSON
+      document.getElementById('export-logs-btn')?.addEventListener('click', () => {
+        const json = JSON.stringify(appState, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(json).then(() => showToast('Training logs copied to clipboard')).catch(() => fallbackCopy(json));
+        } else {
+          fallbackCopy(json);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Training logs copied to clipboard');
+        } catch (e) {
+          showToast('Copy unavailable in this browser');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Reset active log tab
+      document.getElementById('reset-active-log-btn')?.addEventListener('click', () => {
+        if (activeLogTab === 'habits') {
+          appState.habits = {};
+          appState.habitWeekStart = '';
+        } else if (activeLogTab === 'benchmarks') {
+          appState.benchmarks = {};
+        } else if (activeLogTab === 'runlog') {
+          appState.runLog = {};
+        }
+        saveState();
+        renderLogPanel();
+        showToast('Cleared current log tab');
+      });
+
+      // Reference filters & live search
+      document.querySelectorAll('.ref-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRefCat = btn.dataset.refCat;
+          document.querySelectorAll('.ref-filter-btn').forEach(b => {
+            const active = b.dataset.refCat === activeRefCat;
+            b.classList.toggle('bg-oxblood-900', active);
+            b.classList.toggle('text-parchment-50', active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-oxblood-900/20', !active);
+            b.classList.toggle('text-oxblood-900', !active);
+          });
+          renderReferences();
+        });
+      });
+
+      document.getElementById('ref-search-input')?.addEventListener('input', (e) => {
+        activeRefQuery = e.target.value;
+        renderReferences();
+      });
+
+      // Floating Timer controls
+      document.getElementById('open-timer-btn')?.addEventListener('click', () => {
+        const box = document.getElementById('floating-timer');
+        if (box.classList.contains('hidden-timer')) openTimerWith(timerRemaining || 90, 'Rest Timer', false);
+        else box.classList.add('hidden-timer');
+      });
+      document.getElementById('close-timer-btn')?.addEventListener('click', () => {
+        stopTimer();
+        document.getElementById('floating-timer').classList.add('hidden-timer');
+      });
+      document.getElementById('timer-sound-btn')?.addEventListener('click', () => {
+        timerSoundOn = !timerSoundOn;
+        const btn = document.getElementById('timer-sound-btn');
+        if (btn) {
+          btn.innerHTML = `<i data-lucide="${timerSoundOn ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+          if (window.lucide) lucide.createIcons();
+        }
+        showToast(timerSoundOn ? 'Timer chime enabled' : 'Timer chime muted');
+      });
+      document.getElementById('timer-toggle-btn')?.addEventListener('click', () => {
+        if (timerInterval) stopTimer();
+        else startTimer();
+      });
+      document.getElementById('timer-reset-btn')?.addEventListener('click', () => {
+        stopTimer();
+        timerRemaining = timerTotal;
+        updateTimerUI();
+      });
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = parseInt(btn.dataset.preset, 10);
+          openTimerWith(sec, `${sec >= 120 ? (sec / 60) + ' Min' : sec + 's'} Rest Timer`, true);
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+      initHero3DKnot();
+      initScrollEngine();
+    });
+  </script>
+</body>
+</html>
